@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cajas — Truck Noa S.A.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;--border:rgba(0,0,0,.10);--border2:rgba(0,0,0,.18);--text:#1a1a18;--text2:#6b6b65;--text3:#9b9b94;--green:#2d6a2d;--green-bg:#eaf3e0;--green-text:#1e4d1e;--red:#a32d2d;--red-bg:#fceaea;--red-text:#7a1f1f;--blue:#1a4f8a;--blue-bg:#e6f0fb;--blue-text:#0f3566;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;--r:6px;--rl:10px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rl);padding:2.5rem;width:340px}
+.login-logo{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;margin-bottom:2rem}
+.login-title{font-size:20px;font-weight:600;margin-bottom:.25rem}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:1.75rem}
+.fl{margin-bottom:1rem}.fl label{font-size:12px;color:var(--text2);margin-bottom:5px;display:block;font-weight:500}
+.fi{width:100%;padding:8px 11px;font-size:14px;font-family:var(--sans);border:1px solid var(--border2);border-radius:var(--r);background:var(--bg);color:var(--text);outline:none}
+.fi:focus{border-color:var(--text2)}
+.btn-login{width:100%;padding:9px;background:var(--text);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--sans);margin-top:.5rem}
+.btn-login:hover{background:#333}
+.l-err{font-size:12px;color:var(--red);margin-top:.75rem;display:none}
+#app{display:none}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;gap:1rem;height:52px;position:sticky;top:0;z-index:100}
+.hlogo{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.08em}
+.hlogo span{color:var(--text3)}
+.nav{display:flex;gap:2px;flex:1}
+.nbtn{padding:5px 12px;font-size:13px;font-family:var(--sans);border:none;background:transparent;color:var(--text2);cursor:pointer;border-radius:var(--r)}
+.nbtn:hover{background:var(--surface2);color:var(--text)}
+.nbtn.active{background:var(--surface2);color:var(--text);font-weight:500}
+.huser{font-size:12px;color:var(--text3);font-family:var(--mono);display:flex;align-items:center;gap:8px}
+.btnout{padding:4px 10px;font-size:12px;border:1px solid var(--border2);border-radius:var(--r);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--sans)}
+.btnout:hover{background:var(--surface2)}
+.sync-status{font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:10px;}
+.sync-ok{background:var(--green-bg);color:var(--green-text)}
+.sync-err{background:var(--red-bg);color:var(--red-text)}
+.sync-loading{background:var(--surface2);color:var(--text3)}
+.main{padding:1.5rem;max-width:1200px;margin:0 auto}
+.sec{display:none}.sec.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:1.5rem}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px}
+.kpi-lbl{font-size:11px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kpi-val{font-size:20px;font-weight:600;font-family:var(--mono)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.pt{font-size:14px;font-weight:600}
+.ps{font-size:12px;color:var(--text3);margin-left:auto}
+.fg4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.fg-full{margin-bottom:10px}
+.flbl{font-size:11px;color:var(--text2);margin-bottom:4px;display:block;font-weight:500}
+input[type=date],input[type=text],input[type=number],.fsel,textarea{width:100%;padding:7px 10px;font-size:13px;font-family:var(--sans);border:1px solid var(--border2);border-radius:var(--r);background:var(--bg);color:var(--text);outline:none}
+input:focus,.fsel:focus,textarea:focus{border-color:var(--text2);background:var(--surface)}
+textarea{resize:vertical;min-height:56px}
+.ttog{display:flex;gap:4px;margin-bottom:12px}
+.tbtn{flex:1;padding:7px;font-size:13px;font-family:var(--sans);border:1px solid var(--border2);border-radius:var(--r);background:transparent;cursor:pointer;color:var(--text2);font-weight:500}
+.tbtn.ing.on{background:var(--green-bg);color:var(--green-text);border-color:var(--green)}
+.tbtn.egr.on{background:var(--red-bg);color:var(--red-text);border-color:var(--red)}
+.btn{padding:8px 16px;font-size:13px;font-family:var(--sans);font-weight:500;border-radius:var(--r);cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--surface2)}
+.btn-p{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-p:hover{background:#333}
+.btn-sm{padding:5px 10px;font-size:12px}
+.saveok{font-size:12px;color:var(--green);display:none;margin-left:8px;align-items:center;gap:4px}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:500}
+.b-ars{background:var(--green-bg);color:var(--green-text)}
+.b-usd{background:var(--blue-bg);color:var(--blue-text)}
+.b-rec{background:var(--surface2);color:var(--text2);font-family:var(--mono);font-size:11px;border:1px solid var(--border)}
+.b-pend{background:#fdf3dc;color:#7a4f0a;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.b-rend{background:var(--green-bg);color:var(--green-text);font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border2);color:var(--text3);font-weight:500;font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+table.t tr:hover td{background:var(--bg)}
+.vi{color:var(--green);font-weight:500;font-family:var(--mono)}
+.ve{color:var(--red);font-weight:500;font-family:var(--mono)}
+.vs{font-weight:600;font-family:var(--mono);font-size:12px}
+.vd{font-family:var(--mono);font-size:12px;color:var(--text2);white-space:nowrap}
+.vo{font-size:12px;color:var(--text2);max-width:220px}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.fbar input,.fbar select{width:auto;padding:6px 10px}
+.fbar input[type=text]{min-width:160px;flex:1}
+.ssum{display:flex;gap:20px;padding:10px 14px;background:var(--surface2);border-radius:var(--r);margin-bottom:12px;flex-wrap:wrap;border:1px solid var(--border)}
+.ssitem{font-size:13px;display:flex;align-items:center;gap:6px}
+.ssitem .dot{width:7px;height:7px;border-radius:50%}
+.ssitem .lbl{color:var(--text2)}
+.ssitem .val{font-weight:600;font-family:var(--mono)}
+.sscount{margin-left:auto;font-size:11px;color:var(--text3);font-family:var(--mono)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.srow:last-child{border-bottom:none}
+.sname{color:var(--text2)}
+.samt{font-weight:600;font-family:var(--mono)}
+.uzone{border:1.5px dashed var(--border2);border-radius:var(--rl);padding:2rem;text-align:center;cursor:pointer;margin-bottom:1rem;display:block}
+.uzone:hover{background:var(--surface2)}
+.utxt{font-size:13px;color:var(--text2)}
+.pill-ok{background:var(--green-bg);color:var(--green-text);padding:4px 12px;border-radius:20px;font-size:12px;display:inline-block}
+.pill-err{background:var(--red-bg);color:var(--red-text);padding:4px 12px;border-radius:20px;font-size:12px;display:inline-block}
+.empty-s{text-align:center;padding:3rem;color:var(--text3);font-size:13px}
+.b-pend-sol{background:#fdf3dc;color:#7a4f0a;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.b-apro{background:var(--green-bg);color:var(--green-text);font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.b-rech{background:var(--red-bg);color:var(--red-text);font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.notif-badge{background:var(--red);color:#fff;font-size:10px;padding:1px 5px;border-radius:10px;margin-left:4px;font-family:var(--mono)}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--rl);padding:1.5rem;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:1rem}
+.modal-field{margin-bottom:12px}
+.modal-field label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px;font-weight:500}
+.modal-actions{display:flex;gap:8px;margin-top:1rem;justify-content:flex-end}
+.empty-s i{font-size:28px;display:block;margin-bottom:8px}
+th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+th.sortable .si{font-size:10px;margin-left:3px;opacity:.5}
+th.sortable.asc .si::after{content:'↑';opacity:1}
+th.sortable.desc .si::after{content:'↓';opacity:1}
+th.sortable .si::after{content:'↕'}
+@media(max-width:700px){.fg4{grid-template-columns:1fr 1fr}.dgrid{grid-template-columns:1fr}.header{padding:0 1rem}.main{padding:1rem}}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Truck Noa S.A.</div>
+    <div class="login-title">Sistema de Cajas</div>
+    <div class="login-sub">Ingresá con tu usuario y contraseña</div>
+    <div class="fl"><label>Usuario</label><input type="text" id="lu" class="fi" placeholder="tu usuario" autocomplete="username"></div>
+    <div class="fl"><label>Contraseña</label><input type="password" id="lp" class="fi" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn-login" onclick="doLogin()">Ingresar</button>
+    <div class="l-err" id="lerr">Usuario o contraseña incorrectos.</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="header">
+    <div class="hlogo">TRUCK NOA <span>/ CAJAS</span></div>
+    <nav class="nav">
+      <button class="nbtn active" onclick="goTab('carga',this)">Carga</button>
+      <button class="nbtn" onclick="goTab('movimientos',this)">Movimientos</button>
+      <button class="nbtn" onclick="goTab('dashboard',this)" id="nav-dash">Dashboard</button>
+      <button class="nbtn" onclick="goTab('importar',this)">Importar</button>
+      <button class="nbtn" onclick="goTab('comprobantes',this)" id="nav-comp">Comprobantes</button>
+      <button class="nbtn" onclick="goTab('solicitudes',this)" id="nav-sol" style="display:none">Solicitudes<span class="notif-badge" id="sol-badge" style="display:none">0</span></button>
+    </nav>
+    <div class="huser">
+      <span class="sync-status sync-loading" id="sync-status">● cargando</span>
+      <span id="hdr-user"></span>
+      <button class="btnout" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+  <div class="main">
+
+    <div class="sec active" id="sec-carga">
+      <div class="panel">
+        <div class="ph">
+          <i class="ti ti-plus" style="color:var(--text3);font-size:17px"></i>
+          <span class="pt">Nuevo movimiento</span>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+            <span style="font-size:12px;color:var(--text2);font-weight:500">Caja:</span>
+            <select class="fsel" id="c-caja" style="width:auto" onchange="updMoneda()">
+              <option value="TN_SDE_ARS">TN SDE — $</option><option value="TN_SDE_USD">TN SDE — USD</option>
+              <option value="TUC_ARS">Tucumán — $</option><option value="TUC_USD">Tucumán — USD</option>
+              <option value="SALTA_ARS">Salta — $</option><option value="SALTA_USD">Salta — USD</option>
+              <option value="LBESA_ARS">LBESA — $</option><option value="LBESA_USD">LBESA — USD</option>
+            </select>
+          </div>
+        </div>
+        <div class="ttog">
+          <button class="tbtn ing on" onclick="setTipo('I',this)">Ingreso</button>
+          <button class="tbtn egr" onclick="setTipo('E',this)">Egreso</button>
+        </div>
+        <div class="fg4">
+          <div><label class="flbl">Fecha</label><input type="date" id="c-fecha"></div>
+          <div><label class="flbl">Importe <span id="c-mon" style="color:var(--text3);font-weight:400">(ARS)</span></label><input type="number" id="c-importe" placeholder="0.00"></div>
+          <div><label class="flbl">Concepto</label>
+            <select id="c-concepto" class="fsel">
+              <option value="">— elegir —</option>
+              <option>ADICIONALES</option><option>AJUSTE</option><option>CANJE</option>
+              <option>COBRANZA VENTA</option><option>COBRANZA POSVENTA</option>
+              <option>FORMULARIO</option><option>GASTO ADMIN</option><option>GASTO POSVENTA</option>
+              <option>GASTO VENTAS</option><option>LBESA</option><option>LBSA</option>
+              <option>LOBAR</option><option>OTROS</option><option>PASE DE FONDOS</option>
+              <option>PATENTAMIENTO</option><option>PRESTAMO</option><option>SALDO INICIAL</option>
+              <option>TRASLADO</option><option>ZUNDERT</option>
+            </select>
+          </div>
+          <div><label class="flbl">Nro. recibo <span style="color:var(--text3);font-weight:400">(opcional)</span></label><input type="text" id="c-recibo" placeholder="ej: R-2-190"></div>
+        </div>
+        <div class="fg-full"><label class="flbl">Observaciones</label><textarea id="c-obs" placeholder="Detalle del movimiento..."></textarea></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn-p" onclick="guardar()"><i class="ti ti-check"></i> Guardar</button>
+          <span class="saveok" id="save-ok"><i class="ti ti-check"></i> Guardado</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-movimientos">
+      <div class="panel">
+        <div class="ph"><i class="ti ti-list" style="color:var(--text3);font-size:17px"></i><span class="pt">Movimientos</span><span class="ps" id="movs-count"></span></div>
+        <div class="fbar">
+          <select class="fsel" id="f-caja" onchange="renderMovs()">
+            <option value="">Todas las cajas</option>
+            <option value="TN_SDE_ARS">TN SDE $</option><option value="TN_SDE_USD">TN SDE USD</option>
+            <option value="TUC_ARS">Tucumán $</option><option value="TUC_USD">Tucumán USD</option>
+            <option value="SALTA_ARS">Salta $</option><option value="SALTA_USD">Salta USD</option>
+            <option value="LBESA_ARS">LBESA $</option><option value="LBESA_USD">LBESA USD</option>
+          </select>
+          <input type="date" id="f-desde" onchange="renderMovs()">
+          <input type="date" id="f-hasta" onchange="renderMovs()">
+          <input type="text" id="f-buscar" placeholder="Buscar..." oninput="renderMovs()">
+        </div>
+        <div class="ssum" id="movs-sum" style="display:none"></div>
+        <div class="tw"><table class="t">
+          <thead><tr>
+            <th class="sortable" onclick="sortMovs('recibo')">Rec.<span class="si"></span></th>
+            <th class="sortable desc" onclick="sortMovs('fecha')">Fecha<span class="si"></span></th>
+            <th class="sortable" onclick="sortMovs('caja')">Caja<span class="si"></span></th>
+            <th class="sortable" onclick="sortMovs('concepto')">Concepto<span class="si"></span></th>
+            <th>Observaciones</th>
+            <th style="text-align:right" class="sortable" onclick="sortMovs('ingreso')">Ingreso<span class="si"></span></th>
+            <th style="text-align:right" class="sortable" onclick="sortMovs('egreso')">Egreso<span class="si"></span></th>
+            <th style="text-align:right">Saldo</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="movs-body"></tbody>
+        </table></div>
+        <div class="empty-s" id="movs-empty" style="display:none"><i class="ti ti-inbox"></i>Sin movimientos</div>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-dashboard">
+      <div class="kpis" id="dash-kpis"></div>
+      <div class="dgrid">
+        <div class="panel"><div class="ph"><span class="pt">Saldos en pesos (ARS)</span></div><div id="dash-ars"></div></div>
+        <div class="panel"><div class="ph"><span class="pt">Saldos en dólares (USD)</span></div><div id="dash-usd"></div></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><i class="ti ti-clock" style="color:var(--text3);font-size:17px"></i><span class="pt">Últimos 20 movimientos</span></div>
+        <div class="tw"><table class="t">
+          <thead><tr><th>Rec.</th><th>Fecha</th><th>Caja</th><th>Concepto</th><th>Observaciones</th><th style="text-align:right">Ingreso</th><th style="text-align:right">Egreso</th></tr></thead>
+          <tbody id="dash-rec"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-importar">
+      <div class="panel">
+        <div class="ph"><i class="ti ti-upload" style="color:var(--text3);font-size:17px"></i><span class="pt">Importar movimientos desde archivo</span></div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Seleccioná la caja y subí el .xlsx que te mandó la responsable.</p>
+        <div style="margin-bottom:12px"><label class="flbl">Caja destino</label>
+          <select class="fsel" id="imp-caja" style="width:auto;min-width:200px">
+            <option value="TN_SDE_ARS">TN SDE — $</option><option value="TN_SDE_USD">TN SDE — USD</option>
+            <option value="TUC_ARS">Tucumán — $</option><option value="TUC_USD">Tucumán — USD</option>
+            <option value="SALTA_ARS">Salta — $</option><option value="SALTA_USD">Salta — USD</option>
+            <option value="LBESA_ARS">LBESA — $</option><option value="LBESA_USD">LBESA — USD</option>
+          </select>
+        </div>
+        <label class="uzone" for="imp-file">
+          <div style="font-size:28px;color:var(--text3);margin-bottom:8px"><i class="ti ti-file-spreadsheet"></i></div>
+          <div class="utxt">Hacé click o arrastrá el archivo .xlsx aquí</div>
+          <input type="file" id="imp-file" accept=".xlsx,.xls" style="display:none" onchange="importar(this)">
+        </label>
+        <div id="imp-res"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><i class="ti ti-download" style="color:var(--text3);font-size:17px"></i><span class="pt">Exportar datos unificados</span></div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Descargá todos los movimientos en un Excel.</p>
+        <button class="btn btn-p" onclick="exportar()"><i class="ti ti-download"></i> Descargar Excel</button>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-comprobantes">
+      <div class="panel">
+        <div class="ph"><i class="ti ti-receipt" style="color:var(--text3);font-size:17px"></i><span class="pt">Comprobantes a rendir — LBESA</span><span class="ps" id="comp-resumen"></span></div>
+        <div class="ssum" id="comp-totales" style="margin-bottom:1rem"></div>
+        <div class="tw"><table class="t">
+          <thead><tr><th>Fecha</th><th>Observaciones</th><th style="text-align:right">Egreso</th><th style="text-align:right">Ingreso (rendición)</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="comp-body"></tbody>
+        </table></div>
+        <div class="empty-s" id="comp-empty" style="display:none"><i class="ti ti-inbox"></i>Sin comprobantes</div>
+      </div>
+      <div class="panel" id="comp-nuevo-panel">
+        <div class="ph"><i class="ti ti-plus" style="color:var(--text3);font-size:17px"></i><span class="pt">Agregar comprobante</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px">
+          <div><label class="flbl">Fecha</label><input type="date" id="cp-fecha"></div>
+          <div><label class="flbl">Importe</label><input type="number" id="cp-importe" placeholder="0.00"></div>
+          <div><label class="flbl">Tipo</label><select class="fsel" id="cp-tipo"><option value="E">Egreso (gasto adelantado)</option><option value="I">Ingreso (rendición/reposición)</option></select></div>
+        </div>
+        <div class="fg-full"><label class="flbl">Observaciones</label><textarea id="cp-obs" placeholder="Detalle..."></textarea></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn-p" onclick="agregarComp()"><i class="ti ti-check"></i> Agregar</button>
+          <span class="saveok" id="cp-ok"><i class="ti ti-check"></i> Agregado</span>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- SOLICITUDES -->
+    <div class="sec" id="sec-solicitudes">
+      <div class="panel">
+        <div class="ph"><i class="ti ti-adjustments" style="color:var(--text3);font-size:17px"></i><span class="pt">Solicitudes de corrección</span><span class="ps" id="sol-resumen"></span></div>
+        <div class="tw"><table class="t">
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Movimiento</th><th>Motivo</th><th>Propuesto</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="sol-body"></tbody>
+        </table></div>
+        <div class="empty-s" id="sol-empty" style="display:none"><i class="ti ti-checks"></i>Sin solicitudes pendientes</div>
+      </div>
+    </div>
+
+    <!-- MODAL SOLICITUD CORRECCIÓN -->
+    <div class="modal-overlay" id="modal-sol">
+      <div class="modal">
+        <div class="modal-title">Solicitar corrección de movimiento</div>
+        <div id="modal-mov-info" style="background:var(--surface2);border-radius:var(--r);padding:10px 12px;font-size:13px;margin-bottom:1rem;border:1px solid var(--border)"></div>
+        <div class="modal-field">
+          <label>¿Qué campo querés corregir?</label>
+          <select class="fsel" id="sol-campo">
+            <option value="fecha">Fecha</option>
+            <option value="importe">Importe</option>
+            <option value="concepto">Concepto</option>
+            <option value="obs">Observaciones</option>
+            <option value="recibo">Nro. recibo</option>
+            <option value="eliminar">Eliminar movimiento</option>
+          </select>
+        </div>
+        <div class="modal-field" id="sol-nuevo-wrap">
+          <label>Valor correcto</label>
+          <input type="text" id="sol-nuevo" class="fi" placeholder="Ingresá el valor correcto...">
+        </div>
+        <div class="modal-field">
+          <label>Motivo de la corrección</label>
+          <textarea id="sol-motivo" class="f-textarea" placeholder="Explicá brevemente por qué necesitás corregirlo..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="cerrarModal()">Cancelar</button>
+          <button class="btn btn-p" onclick="enviarSolicitud()"><i class="ti ti-send"></i> Enviar solicitud</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPA_URL='https://jnadzxoohoewggzholcp.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpuYWR6eG9vaG9ld2dnemhvbGNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxNjc5ODYsImV4cCI6MjA5NDc0Mzk4Nn0.TyTfFkHRhSI_Jj6gMh9NnQDKKjDzcdee57vM5k76yP4';
+const SEED_MOVS=[{"id":1,"caja":"TN_SDE_ARS","fecha":"2026-01-01","tipo":"I","importe":47343274.05,"concepto":"SALDO INICIAL","obs":"Saldo inicial 2026","recibo":""},{"id":2,"caja":"TN_SDE_USD","fecha":"2026-01-01","tipo":"I","importe":53900.0,"concepto":"SALDO INICIAL","obs":"Saldo inicial 2026","recibo":""},{"id":3,"caja":"TUC_ARS","fecha":"2026-01-01","tipo":"I","importe":22056085.67,"concepto":"SALDO INICIAL","obs":"Saldo inicial 2026","recibo":""},{"id":4,"caja":"TUC_USD","fecha":"2026-01-01","tipo":"I","importe":400.0,"concepto":"SALDO INICIAL","obs":"Saldo inicial 2026","recibo":""},{"id":5,"caja":"SALTA_ARS","fecha":"2026-01-01","tipo":"I","importe":19882469.3,"concepto":"SALDO INICIAL","obs":"Saldo inicial 2026","recibo":""},{"id":7,"caja":"LBESA_ARS","fecha":"2026-01-01","tipo":"I","importe":26750730.48,"concepto":"SALDO INICIAL","obs":"Saldo inicial 2026","recibo":""},{"id":9,"caja":"TN_SDE_ARS","fecha":"2026-01-02","tipo":"E","importe":700000.0,"concepto":"OTROS","obs":"Anticipo Gastos Avión (dinero entregado a esposa de Emiliano)","recibo":""},{"id":10,"caja":"TN_SDE_ARS","fecha":"2026-01-02","tipo":"E","importe":8151100.0,"concepto":"ADICIONALES","obs":"Adicionales Truck Noa 12/2025","recibo":""},{"id":11,"caja":"TN_SDE_ARS","fecha":"2026-01-07","tipo":"E","importe":9773500.0,"concepto":"ZUNDERT","obs":"Sueldos zundert diciembre 2025 (incluye sueldo Natalia)","recibo":""},{"id":12,"caja":"TN_SDE_ARS","fecha":"2026-01-07","tipo":"E","importe":115000.0,"concepto":"ZUNDERT","obs":"Directv Zundert","recibo":""},{"id":13,"caja":"TN_SDE_ARS","fecha":"2026-01-07","tipo":"E","importe":2500000.0,"concepto":"ZUNDERT","obs":"Reposición Caja Campo 06/01","recibo":""},{"id":14,"caja":"TN_SDE_ARS","fecha":"2026-01-07","tipo":"E","importe":2100000.0,"concepto":"ZUNDERT","obs":"Junta palos","recibo":""},{"id":15,"caja":"TN_SDE_ARS","fecha":"2026-01-08","tipo":"E","importe":606000.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento de 6 unidades JGM y 2 unidades de Truck","recibo":""},{"id":16,"caja":"TN_SDE_ARS","fecha":"2026-01-08","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"Adicional Colman 01/2026","recibo":""},{"id":17,"caja":"TN_SDE_ARS","fecha":"2026-01-12","tipo":"E","importe":5000000.0,"concepto":"ZUNDERT","obs":"Pago Semillas (total:127tn) y Cascarillas de algodón (total:50,2tn) a Sergio Witten","recibo":""},{"id":18,"caja":"TN_SDE_ARS","fecha":"2026-01-13","tipo":"E","importe":547000.0,"concepto":"ZUNDERT","obs":"Pago UATRE","recibo":""},{"id":19,"caja":"TN_SDE_ARS","fecha":"2026-01-14","tipo":"E","importe":500000.0,"concepto":"ADICIONALES","obs":"Anticipo de comisiones colman","recibo":""},{"id":20,"caja":"TN_SDE_ARS","fecha":"2026-01-14","tipo":"E","importe":4000000.0,"concepto":"ADICIONALES","obs":"Anticipo comisiones Rodrigo","recibo":""},{"id":21,"caja":"TN_SDE_ARS","fecha":"2026-01-15","tipo":"E","importe":5000000.0,"concepto":"ZUNDERT","obs":"Pago ingeniero Montenegro trabajo de rolado 200hc x $50000 (ale ya dio 5m)","recibo":""},{"id":22,"caja":"TN_SDE_ARS","fecha":"2026-01-16","tipo":"I","importe":1335100.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Stocchetti","recibo":""},{"id":23,"caja":"TN_SDE_ARS","fecha":"2026-01-19","tipo":"E","importe":1260100.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Stocchetti","recibo":""},{"id":24,"caja":"TN_SDE_ARS","fecha":"2026-01-19","tipo":"E","importe":120800.0,"concepto":"ZUNDERT","obs":"Monotributo Alonso","recibo":""},{"id":25,"caja":"TN_SDE_ARS","fecha":"2026-01-20","tipo":"E","importe":206300.0,"concepto":"ADICIONALES","obs":"Comisiones de Repuesto Gonzalo","recibo":""},{"id":26,"caja":"TN_SDE_ARS","fecha":"2026-01-20","tipo":"E","importe":3458850.0,"concepto":"OTROS","obs":"Gastos avión y Campo zundert (eftvo llevado a Claudia Beltrán)","recibo":""},{"id":27,"caja":"TN_SDE_ARS","fecha":"2026-01-20","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"Adelanto Colman","recibo":""},{"id":28,"caja":"TN_SDE_ARS","fecha":"2026-01-21","tipo":"E","importe":1500000.0,"concepto":"ZUNDERT","obs":"Honorarios Ingeniero Montenegro 12/2025","recibo":""},{"id":29,"caja":"TN_SDE_ARS","fecha":"2026-01-26","tipo":"I","importe":3469500.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Lealcitos SRL","recibo":""},{"id":30,"caja":"TN_SDE_ARS","fecha":"2026-01-26","tipo":"E","importe":3394300.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Lealcitos SRL","recibo":""},{"id":31,"caja":"TN_SDE_ARS","fecha":"2026-01-26","tipo":"I","importe":3000000.0,"concepto":"PASE DE FONDOS","obs":"Transf de Caja Tesoreria Sgo a Cj Patentamiento Sgo","recibo":""},{"id":32,"caja":"TN_SDE_ARS","fecha":"2026-01-26","tipo":"E","importe":5000000.0,"concepto":"ZUNDERT","obs":"Pago Semillas y Cascarillas de algodón a Sergio Witten","recibo":""},{"id":33,"caja":"TN_SDE_ARS","fecha":"2026-01-27","tipo":"I","importe":75500000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":34,"caja":"TN_SDE_ARS","fecha":"2026-01-27","tipo":"I","importe":3104000.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Ivan Llugdar (19,330 Vtronic)","recibo":""},{"id":35,"caja":"TN_SDE_ARS","fecha":"2026-01-28","tipo":"E","importe":1181500.0,"concepto":"PATENTAMIENTO","obs":"Sellado Prenda Patentamiento Llugdar","recibo":""},{"id":36,"caja":"TN_SDE_ARS","fecha":"2026-01-28","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"Adicional Colman 02/2026","recibo":""},{"id":37,"caja":"TN_SDE_ARS","fecha":"2026-01-28","tipo":"E","importe":1157100.0,"concepto":"ADICIONALES","obs":"Comisiones Mariano Batan Op Stochetti","recibo":""},{"id":38,"caja":"TN_SDE_ARS","fecha":"2026-01-28","tipo":"I","importe":8500000.0,"concepto":"COBRANZA VENTA","obs":"Op Ivan Llugdar 19.330 Vtronic","recibo":""},{"id":39,"caja":"TN_SDE_ARS","fecha":"2026-01-28","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"Adelanto Comisiones Joaquin Godoy","recibo":""},{"id":40,"caja":"TN_SDE_ARS","fecha":"2026-01-29","tipo":"E","importe":2800000.0,"concepto":"ADICIONALES","obs":"Adelanto Comisiones Joaquin Godoy","recibo":""},{"id":41,"caja":"TN_SDE_ARS","fecha":"2026-01-29","tipo":"I","importe":24600496.4,"concepto":"OTROS","obs":"Pago Repuestos Avión a Proveedor del Exterior (17.377 dólares)","recibo":""},{"id":42,"caja":"TN_SDE_ARS","fecha":"2026-02-03","tipo":"E","importe":1847000.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Llugdar Ivan Amado","recibo":""},{"id":43,"caja":"TN_SDE_ARS","fecha":"2026-02-04","tipo":"E","importe":72521050.0,"concepto":"OTROS","obs":"Efectivo llevado al Sr Jose Maria (6 CAMIONES JGM)","recibo":""},{"id":44,"caja":"TN_SDE_ARS","fecha":"2026-01-04","tipo":"E","importe":1957600.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento El Isa SRL","recibo":""},{"id":45,"caja":"TN_SDE_ARS","fecha":"2026-02-05","tipo":"E","importe":9825300.0,"concepto":"ZUNDERT","obs":"Sueldos Zundert 01/2026","recibo":""},{"id":46,"caja":"TN_SDE_ARS","fecha":"2026-02-05","tipo":"I","importe":57236410.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":47,"caja":"TN_SDE_ARS","fecha":"2026-02-05","tipo":"E","importe":124900.0,"concepto":"ZUNDERT","obs":"Direct Zundert Vto 05/02 + Cargo Serv","recibo":""},{"id":48,"caja":"TN_SDE_ARS","fecha":"2026-02-05","tipo":"E","importe":88300.0,"concepto":"ZUNDERT","obs":"IIBB Alejandro Alonso + Cargo Serv","recibo":""},{"id":49,"caja":"TN_SDE_ARS","fecha":"2026-02-06","tipo":"E","importe":420000.0,"concepto":"ADICIONALES","obs":"Sueldo Romina 01/2026","recibo":""},{"id":50,"caja":"TN_SDE_ARS","fecha":"2026-02-06","tipo":"I","importe":75700.0,"concepto":"PATENTAMIENTO","obs":"Efectivo Agro Comercial Itati SRL","recibo":""},{"id":51,"caja":"TN_SDE_ARS","fecha":"2026-02-06","tipo":"I","importe":20000000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":52,"caja":"TN_SDE_ARS","fecha":"2026-02-09","tipo":"E","importe":300000.0,"concepto":"ADICIONALES","obs":"Adelanto Comisiones Colman","recibo":""},{"id":53,"caja":"TN_SDE_ARS","fecha":"2026-02-09","tipo":"E","importe":70000.0,"concepto":"ADICIONALES","obs":"Adelanto Jorge Guzman","recibo":""},{"id":54,"caja":"TN_SDE_ARS","fecha":"2026-02-09","tipo":"E","importe":822700.0,"concepto":"ADICIONALES","obs":"Adicional Guille Herrera","recibo":""},{"id":55,"caja":"TN_SDE_ARS","fecha":"2026-02-09","tipo":"E","importe":3000000.0,"concepto":"ZUNDERT","obs":"Honorarios Ingeniero Montenegro 01/2026","recibo":""},{"id":56,"caja":"TN_SDE_ARS","fecha":"2026-02-12","tipo":"E","importe":5000000.0,"concepto":"ZUNDERT","obs":"Efectivo entregado a Alejandro Alonso (a rendir)","recibo":""},{"id":57,"caja":"TN_SDE_ARS","fecha":"2026-02-13","tipo":"E","importe":5710000.0,"concepto":"ADICIONALES","obs":"Adicionales Truck Noa 01/2026","recibo":""},{"id":58,"caja":"TN_SDE_ARS","fecha":"2026-02-13","tipo":"I","importe":100000000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":59,"caja":"TN_SDE_ARS","fecha":"2026-02-13","tipo":"E","importe":349900.0,"concepto":"ZUNDERT","obs":"Boletas Uatre Vto 16/02/26","recibo":""},{"id":60,"caja":"TN_SDE_ARS","fecha":"2026-02-13","tipo":"I","importe":1511700.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Estancia el Duende","recibo":""},{"id":61,"caja":"TN_SDE_ARS","fecha":"2026-02-18","tipo":"E","importe":1436700.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Estancia el Duende","recibo":""},{"id":62,"caja":"TN_SDE_ARS","fecha":"2026-02-18","tipo":"E","importe":5000000.0,"concepto":"ZUNDERT","obs":"Pago Semillas y Cascarillas de algodón a Sergio Witten","recibo":""},{"id":63,"caja":"TN_SDE_ARS","fecha":"2026-02-18","tipo":"E","importe":300000.0,"concepto":"ADICIONALES","obs":"Préstamo Ricardo Colman","recibo":""},{"id":64,"caja":"TN_SDE_ARS","fecha":"2026-02-20","tipo":"E","importe":138000.0,"concepto":"ZUNDERT","obs":"Monotributo Alejandro Alonso 01/2026","recibo":""},{"id":65,"caja":"TN_SDE_ARS","fecha":"2026-02-20","tipo":"E","importe":600000.0,"concepto":"ADICIONALES","obs":"Préstamo Analia Trullenque","recibo":""},{"id":66,"caja":"TN_SDE_ARS","fecha":"2026-02-20","tipo":"I","importe":85794550.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":67,"caja":"TN_SDE_ARS","fecha":"2026-02-26","tipo":"I","importe":75500000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":68,"caja":"TN_SDE_ARS","fecha":"2026-02-26","tipo":"E","importe":1602950.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Risso Patron","recibo":""},{"id":69,"caja":"TN_SDE_ARS","fecha":"2026-02-26","tipo":"E","importe":1574550.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Agro Itati","recibo":""},{"id":70,"caja":"TN_SDE_ARS","fecha":"2026-02-26","tipo":"E","importe":450000.0,"concepto":"OTROS","obs":"Regalo Enrique Levantini- Acara","recibo":""},{"id":71,"caja":"TN_SDE_ARS","fecha":"2026-02-27","tipo":"E","importe":5311500.0,"concepto":"OTROS","obs":"Cobranza p/Tres Valores en Salta (entrego a Daniel Garcia)","recibo":""},{"id":72,"caja":"TN_SDE_ARS","fecha":"2026-02-27","tipo":"E","importe":300000.0,"concepto":"ADICIONALES","obs":"Prestámo Jorge Guzmán (devuelve en 2 cuotas)","recibo":""},{"id":73,"caja":"TN_SDE_ARS","fecha":"2026-02-27","tipo":"E","importe":2000000.0,"concepto":"ADICIONALES","obs":"Préstamo Miguel Valdez (devolución a definir)","recibo":""},{"id":74,"caja":"TN_SDE_ARS","fecha":"2026-02-27","tipo":"E","importe":50000000.0,"concepto":"LBSA","obs":"Efectivo enviado a Claudia Beltrán","recibo":""},{"id":75,"caja":"TN_SDE_ARS","fecha":"2026-03-02","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"Adicional Colman 03/2026","recibo":""},{"id":76,"caja":"TN_SDE_ARS","fecha":"2026-03-02","tipo":"I","importe":1677928.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Risso Patron","recibo":""},{"id":77,"caja":"TN_SDE_ARS","fecha":"2026-03-02","tipo":"E","importe":6104800.0,"concepto":"ZUNDERT","obs":"Pago Semillas y Cascarillas de algodón a Sergio Witten","recibo":""},{"id":78,"caja":"TN_SDE_ARS","fecha":"2026-03-03","tipo":"E","importe":3000000.0,"concepto":"ZUNDERT","obs":"Honorarios Ingeniero Montenegro 02/2026","recibo":""},{"id":79,"caja":"TN_SDE_ARS","fecha":"2026-03-03","tipo":"E","importe":1000000.0,"concepto":"ADICIONALES","obs":"Préstamo Silvana Meienberg (devuelve en 5 cuotas)","recibo":""},{"id":80,"caja":"TN_SDE_ARS","fecha":"2026-03-03","tipo":"I","importe":50000000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":81,"caja":"TN_SDE_ARS","fecha":"2026-03-04","tipo":"E","importe":50000.0,"concepto":"ADICIONALES","obs":"Adelanto Jorge Guzman","recibo":""},{"id":82,"caja":"TN_SDE_ARS","fecha":"2026-03-04","tipo":"E","importe":12861900.0,"concepto":"ZUNDERT","obs":"Sueldos Zundert 02/2026","recibo":""},{"id":83,"caja":"TN_SDE_ARS","fecha":"2026-03-05","tipo":"E","importe":4087500.0,"concepto":"PATENTAMIENTO","obs":"Sellado e Incripcion Prenda Agro Itati y Risso Patron","recibo":""},{"id":84,"caja":"TN_SDE_ARS","fecha":"2026-03-05","tipo":"E","importe":4447100.0,"concepto":"ADICIONALES","obs":"Comisiones Mariano Battan por Op Agro Itati y Risso Patron","recibo":""},{"id":85,"caja":"TN_SDE_ARS","fecha":"2026-03-05","tipo":"E","importe":5000000.0,"concepto":"ADICIONALES","obs":"Adelanto Comisiones Rodrigo Estevez","recibo":""},{"id":86,"caja":"TN_SDE_ARS","fecha":"2026-03-06","tipo":"I","importe":25500000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":87,"caja":"TN_SDE_ARS","fecha":"2026-03-09","tipo":"E","importe":420000.0,"concepto":"ADICIONALES","obs":"Sueldo Romina 02/2026","recibo":""},{"id":88,"caja":"TN_SDE_ARS","fecha":"2026-03-10","tipo":"I","importe":2156959.09,"concepto":"PATENTAMIENTO","obs":"Patentamiento Risso Patron (Sellado e Inscripción Prenda)","recibo":""},{"id":89,"caja":"TN_SDE_ARS","fecha":"2026-03-11","tipo":"E","importe":9626600.0,"concepto":"ADICIONALES","obs":"Adicionales Truck Noa 02/2026","recibo":""},{"id":90,"caja":"TN_SDE_ARS","fecha":"2026-03-12","tipo":"I","importe":4780000.0,"concepto":"ZUNDERT","obs":"Devolución de compra en Agro Empresa Colón para el Fundador","recibo":""},{"id":91,"caja":"TN_SDE_ARS","fecha":"2026-03-16","tipo":"E","importe":13490000.0,"concepto":"OTROS","obs":"9.500 dólares cambiados a Exequiel De Nicola a $1420","recibo":""},{"id":92,"caja":"TN_SDE_ARS","fecha":"2026-03-16","tipo":"I","importe":500000.0,"concepto":"ADICIONALES","obs":"Devolución Parcial Préstamo Silvana Meienberg","recibo":""},{"id":93,"caja":"TN_SDE_ARS","fecha":"2026-03-16","tipo":"E","importe":217900.0,"concepto":"ZUNDERT","obs":"Boleta Uatre","recibo":""},{"id":94,"caja":"TN_SDE_ARS","fecha":"2026-03-16","tipo":"E","importe":156100.0,"concepto":"ZUNDERT","obs":"Ingresos Brutos Alejandro Alonso","recibo":""},{"id":95,"caja":"TN_SDE_ARS","fecha":"2026-03-17","tipo":"E","importe":300000.0,"concepto":"ADICIONALES","obs":"Préstamo Ricardo Colman","recibo":""},{"id":96,"caja":"TN_SDE_ARS","fecha":"2026-03-17","tipo":"I","importe":75000.0,"concepto":"PASE DE FONDOS","obs":"Pase de Cj Tes SDE-Formularios Agro Comercial Itati  SRL","recibo":""},{"id":97,"caja":"TN_SDE_ARS","fecha":"2026-03-18","tipo":"I","importe":8526660.0,"concepto":"PASE DE FONDOS","obs":"Pase de Cj Tes SDE- Patentamiento Belmonte Daiana Judith","recibo":""},{"id":98,"caja":"TN_SDE_ARS","fecha":"2026-03-18","tipo":"I","importe":75500000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":99,"caja":"TN_SDE_ARS","fecha":"2026-03-19","tipo":"E","importe":57860.4,"concepto":"PASE DE FONDOS","obs":"Ingreso a CJ Tes SDE (Transferencia de Cj Cob Salta)","recibo":""},{"id":100,"caja":"TN_SDE_ARS","fecha":"2026-03-20","tipo":"E","importe":138000.0,"concepto":"ZUNDERT","obs":"Monotributo Alejandro Alonso 02/2026","recibo":""},{"id":101,"caja":"TN_SDE_ARS","fecha":"2026-03-23","tipo":"E","importe":150000.0,"concepto":"ADICIONALES","obs":"Adelanto Jorge Guzman","recibo":""},{"id":102,"caja":"TN_SDE_ARS","fecha":"2026-03-26","tipo":"E","importe":4500000.0,"concepto":"ZUNDERT","obs":"Junta Palos (lleva Sr Ricardo)","recibo":""},{"id":103,"caja":"TN_SDE_ARS","fecha":"2026-03-26","tipo":"E","importe":6000000.0,"concepto":"ZUNDERT","obs":"Saldo de Sembrado (Total $28.000 x 849 hectareas)","recibo":""},{"id":104,"caja":"TN_SDE_ARS","fecha":"2026-03-30","tipo":"I","importe":300000.0,"concepto":"ADICIONALES","obs":"Devolución Parcial Préstamo Silvana Meienberg","recibo":""},{"id":105,"caja":"TN_SDE_ARS","fecha":"2026-03-30","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"Adicional Colman 04/2026","recibo":""},{"id":106,"caja":"TN_SDE_ARS","fecha":"2026-03-31","tipo":"E","importe":4779400.0,"concepto":"ZUNDERT","obs":"Impuesto Inmobiliario Zundert Anual (6164110/6156858/6901761/2001457/2002081/2004151/2001417/2004138)","recibo":""},{"id":107,"caja":"TN_SDE_ARS","fecha":"2026-03-31","tipo":"I","importe":75500000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":108,"caja":"TN_SDE_ARS","fecha":"2026-04-06","tipo":"E","importe":400000.0,"concepto":"ADICIONALES","obs":"Adelanto Jorge Guzmán (retira el Yerno)","recibo":""},{"id":109,"caja":"TN_SDE_ARS","fecha":"2026-04-06","tipo":"E","importe":13031500.0,"concepto":"ZUNDERT","obs":"Sueldos Zundert 03/2026","recibo":""},{"id":110,"caja":"TN_SDE_ARS","fecha":"2026-04-06","tipo":"E","importe":8900000.0,"concepto":"ZUNDERT","obs":"Repo Caja Campo","recibo":""},{"id":111,"caja":"TN_SDE_ARS","fecha":"2026-04-07","tipo":"I","importe":75000.0,"concepto":"FORMULARIO","obs":"Formularios Fantoni Franco Fernando","recibo":""},{"id":112,"caja":"TN_SDE_ARS","fecha":"2026-04-08","tipo":"E","importe":420000.0,"concepto":"ADICIONALES","obs":"Sueldo Romina 03/2026","recibo":""},{"id":113,"caja":"TN_SDE_ARS","fecha":"2026-04-09","tipo":"E","importe":3000000.0,"concepto":"ZUNDERT","obs":"Honorarios Ingeniero Montenegro 03/2026","recibo":""},{"id":114,"caja":"TN_SDE_ARS","fecha":"2026-04-09","tipo":"I","importe":75500000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":115,"caja":"TN_SDE_ARS","fecha":"2026-04-10","tipo":"E","importe":6381000.0,"concepto":"LBESA","obs":"Cobranzas Luis Evangelista en Tucumán (eftvo entregado a Luky)","recibo":""},{"id":116,"caja":"TN_SDE_ARS","fecha":"2026-04-10","tipo":"E","importe":8843600.0,"concepto":"ADICIONALES","obs":"Adicionales Truck Noa 03/2026","recibo":""},{"id":117,"caja":"TN_SDE_ARS","fecha":"2026-04-13","tipo":"I","importe":11000000.0,"concepto":"OTROS","obs":"7.800 dólares cambiados a Ceci Lo Bruno a $1420","recibo":""},{"id":118,"caja":"TN_SDE_ARS","fecha":"2026-04-14","tipo":"E","importe":17844800.0,"concepto":"ZUNDERT","obs":"Impuesto Inmobiliario Zundert Anual (2001170/2001382/2004136/2004137)","recibo":""},{"id":119,"caja":"TN_SDE_ARS","fecha":"2026-04-14","tipo":"E","importe":221500.0,"concepto":"ZUNDERT","obs":"Uatre Zundert Vto 16/04","recibo":""},{"id":120,"caja":"TN_SDE_ARS","fecha":"2026-04-14","tipo":"E","importe":2301900.0,"concepto":"ADICIONALES","obs":"Comisiones Mariano Battan por Op Agro Itati","recibo":""},{"id":121,"caja":"TN_SDE_ARS","fecha":"2026-04-15","tipo":"E","importe":1154200.0,"concepto":"ADICIONALES","obs":"Comisiones Gustavo De Paoblo Op Martinez Maria Julieta","recibo":""},{"id":122,"caja":"TN_SDE_ARS","fecha":"2026-04-17","tipo":"I","importe":76000.0,"concepto":"OTROS","obs":"7.800 dólares cambiados a Ceci Lo Bruno a $1420","recibo":""},{"id":123,"caja":"TN_SDE_ARS","fecha":"2026-04-17","tipo":"I","importe":77400.0,"concepto":"OTROS","obs":"Reintegro Ceci Lo Bruno Botellitas pagadas en Tucumán","recibo":""},{"id":124,"caja":"TN_SDE_ARS","fecha":"2026-04-17","tipo":"I","importe":4779250.0,"concepto":"ZUNDERT","obs":"Devolución de compra en Agro Empresa Colón para el Fundador","recibo":""},{"id":125,"caja":"TN_SDE_ARS","fecha":"2026-04-20","tipo":"E","importe":138000.0,"concepto":"ZUNDERT","obs":"Monotributo Alejandro Alonso 03/2026","recibo":""},{"id":126,"caja":"TN_SDE_ARS","fecha":"2026-04-20","tipo":"I","importe":75000.0,"concepto":"FORMULARIO","obs":"Formularios Maud Maria Eugenia","recibo":""},{"id":127,"caja":"TN_SDE_ARS","fecha":"2026-04-20","tipo":"E","importe":160000.0,"concepto":"OTROS","obs":"Verificación Amarok Extreme Dominio: AG182QD (Lopez Carranza)","recibo":""},{"id":128,"caja":"TN_SDE_ARS","fecha":"2026-04-20","tipo":"I","importe":200000.0,"concepto":"ADICIONALES","obs":"Cancelación Préstamo Silvana Meienberg","recibo":""},{"id":129,"caja":"TN_SDE_ARS","fecha":"2026-04-22","tipo":"E","importe":6981900.0,"concepto":"ZUNDERT","obs":"Expeller de algodón (27.380 Kg x $255)","recibo":""},{"id":130,"caja":"TN_SDE_ARS","fecha":"2026-04-22","tipo":"E","importe":650000.0,"concepto":"ZUNDERT","obs":"Flete Expeller","recibo":""},{"id":131,"caja":"TN_SDE_ARS","fecha":"2026-04-22","tipo":"E","importe":300000.0,"concepto":"ADICIONALES","obs":"Préstamo Ricardo Colman","recibo":""},{"id":132,"caja":"TN_SDE_ARS","fecha":"2026-04-23","tipo":"E","importe":7898500.0,"concepto":"OTROS","obs":"Cobranza p/Tres Valores en Salta (entrego a Gustavo Movik)","recibo":""},{"id":133,"caja":"TN_SDE_ARS","fecha":"2026-04-24","tipo":"E","importe":1420000.0,"concepto":"OTROS","obs":"1000 dólares cambiados a Exequiel De Nicola a $1420","recibo":""},{"id":134,"caja":"TN_SDE_ARS","fecha":"2026-04-28","tipo":"E","importe":30000.0,"concepto":"ADICIONALES","obs":"Adelanto Jorge Guzmán","recibo":""},{"id":135,"caja":"TN_SDE_ARS","fecha":"2026-04-28","tipo":"E","importe":1000000.0,"concepto":"ADICIONALES","obs":"Adelanto Comisiones Rodrigo Estevez","recibo":""},{"id":136,"caja":"TN_SDE_ARS","fecha":"2026-04-29","tipo":"I","importe":75000.0,"concepto":"FORMULARIO","obs":"Formularios Domina Agustin Francisco","recibo":""},{"id":137,"caja":"TN_SDE_ARS","fecha":"2026-04-29","tipo":"I","importe":75000.0,"concepto":"FORMULARIO","obs":"Formularios Izquierdo Juan Ramón","recibo":""},{"id":138,"caja":"TN_SDE_ARS","fecha":"2026-04-29","tipo":"I","importe":75000.0,"concepto":"FORMULARIO","obs":"Formularios Emprendimientos Agropecuarios","recibo":""},{"id":139,"caja":"TN_SDE_ARS","fecha":"2026-04-29","tipo":"I","importe":75000.0,"concepto":"FORMULARIO","obs":"Formularios Letonai Nelson Gabriel","recibo":""},{"id":140,"caja":"TN_SDE_ARS","fecha":"2026-04-29","tipo":"I","importe":75500000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":141,"caja":"TN_SDE_ARS","fecha":"2026-04-30","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"Adelanto Ricardo Colman","recibo":""},{"id":142,"caja":"TN_SDE_ARS","fecha":"2026-04-30","tipo":"E","importe":40000.0,"concepto":"ADICIONALES","obs":"Adelanto Jorge Guzman","recibo":""},{"id":143,"caja":"TN_SDE_ARS","fecha":"2026-05-04","tipo":"I","importe":75000.0,"concepto":"FORMULARIO","obs":"Formularios North Trading Solutions","recibo":""},{"id":144,"caja":"TN_SDE_ARS","fecha":"2026-05-04","tipo":"E","importe":100000.0,"concepto":"ADICIONALES","obs":"Adelanto Claudio Rodriguez","recibo":""},{"id":145,"caja":"TN_SDE_ARS","fecha":"2026-05-05","tipo":"E","importe":3000000.0,"concepto":"ZUNDERT","obs":"Honorarios Ingeniero Montenegro 04/2026","recibo":""},{"id":146,"caja":"TN_SDE_ARS","fecha":"2026-05-05","tipo":"E","importe":13585800.0,"concepto":"ZUNDERT","obs":"Sueldos Zundert 04/2026","recibo":""},{"id":147,"caja":"TN_SDE_ARS","fecha":"2026-05-06","tipo":"E","importe":6700000.0,"concepto":"ZUNDERT","obs":"Reposición Caja Campo","recibo":""},{"id":148,"caja":"TN_SDE_ARS","fecha":"2026-05-06","tipo":"E","importe":4772000.0,"concepto":"ZUNDERT","obs":"Saldo de Sembrado (Total $28.000 x 849 hectareas)","recibo":""},{"id":149,"caja":"TN_SDE_ARS","fecha":"2026-05-06","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"Adicional Colman 05/2026","recibo":""},{"id":150,"caja":"TN_SDE_ARS","fecha":"2026-05-07","tipo":"I","importe":6000000.0,"concepto":"PASE DE FONDOS","obs":"Transferencia a Caja Tesoreria para depósito de eftvo en cta cte","recibo":""},{"id":151,"caja":"TN_SDE_ARS","fecha":"2026-05-07","tipo":"E","importe":420000.0,"concepto":"ADICIONALES","obs":"Sueldo Romina 04/2026","recibo":""},{"id":152,"caja":"TN_SDE_ARS","fecha":"2026-05-07","tipo":"E","importe":5233000.0,"concepto":"PATENTAMIENTO","obs":"Patentamiento Paz Elias José","recibo":""},{"id":153,"caja":"TN_SDE_ARS","fecha":"2026-05-08","tipo":"E","importe":4960300.0,"concepto":"ADICIONALES","obs":"Comisiones de Mariano Battan Op Maud- Izquierdo-Letonai","recibo":""},{"id":154,"caja":"TN_SDE_ARS","fecha":"2026-05-08","tipo":"E","importe":10379300.0,"concepto":"ADICIONALES","obs":"Adicionales Truck Noa 04/2026","recibo":""},{"id":155,"caja":"TN_SDE_ARS","fecha":"2026-05-11","tipo":"E","importe":3382000.0,"concepto":"ZUNDERT","obs":"Reposición Caja Campo","recibo":""},{"id":156,"caja":"TN_SDE_ARS","fecha":"2026-05-12","tipo":"E","importe":15000000.0,"concepto":"LBESA","obs":"Cobranza Luis Evangelista en Tucumán (efectivo enviado a Lucrecia)","recibo":""},{"id":157,"caja":"TN_SDE_ARS","fecha":"2026-05-12","tipo":"E","importe":463800.0,"concepto":"ADICIONALES","obs":"Comisiones Joaquin Godoy por Vta Amarok Extreme","recibo":""},{"id":158,"caja":"TN_SDE_ARS","fecha":"2026-05-14","tipo":"E","importe":236800.0,"concepto":"ZUNDERT","obs":"Boleta Uatre Vto 16/05","recibo":""},{"id":159,"caja":"TN_SDE_ARS","fecha":"2026-05-14","tipo":"E","importe":156100.0,"concepto":"ZUNDERT","obs":"Ingresos Brutos Alejandro Alonso Vto 15/05","recibo":""},{"id":160,"caja":"TN_SDE_ARS","fecha":"2026-05-14","tipo":"E","importe":398100.0,"concepto":"ADICIONALES","obs":"Adicional Hugo Ponce 03/2026 (Proporc) y 04/2026","recibo":""},{"id":161,"caja":"TN_SDE_ARS","fecha":"2026-05-15","tipo":"E","importe":3000000.0,"concepto":"ADICIONALES","obs":"Adelanto Comisiones Rodrigo Estevez","recibo":""},{"id":162,"caja":"TN_SDE_ARS","fecha":"2026-05-15","tipo":"I","importe":25171000.0,"concepto":"LBSA","obs":"Efectivo de Lo Bruno S.A.","recibo":""},{"id":163,"caja":"TN_SDE_ARS","fecha":"2026-05-18","tipo":"E","importe":180000.0,"concepto":"OTROS","obs":"Verificación Policial Pick Up Marca KYC (devuelve Sr Jose María)","recibo":""},{"id":164,"caja":"TN_SDE_ARS","fecha":"2026-05-18","tipo":"E","importe":7898800.0,"concepto":"ZUNDERT","obs":"Pago Maiz 30.380 Kg x $260","recibo":""},{"id":165,"caja":"TN_SDE_ARS","fecha":"2026-05-18","tipo":"E","importe":138000.0,"concepto":"ZUNDERT","obs":"Monotributo Ale Alonso Vto 20/05/2026","recibo":""},{"id":166,"caja":"TN_SDE_USD","fecha":"2026-01-27","tipo":"I","importe":40000.0,"concepto":"TRASLADO","obs":"Dólares de Salta","recibo":""},{"id":167,"caja":"TN_SDE_USD","fecha":"2026-01-28","tipo":"E","importe":12000.0,"concepto":"PRESTAMO","obs":"Préstamo Rodrigo Estevez","recibo":""},{"id":168,"caja":"TN_SDE_USD","fecha":"2026-02-06","tipo":"I","importe":23700.0,"concepto":"OPERACIÓN","obs":"Dólares Op Agro Comercial Itati SRL","recibo":""},{"id":169,"caja":"TN_SDE_USD","fecha":"2026-03-12","tipo":"I","importe":125100.0,"concepto":"OTRO","obs":"Aporte del Sr Jose Maria a Truck Noa","recibo":""},{"id":170,"caja":"TN_SDE_USD","fecha":"2026-03-13","tipo":"E","importe":227500.0,"concepto":"ZUNDERT","obs":"Pago a Tradición Ganadera Cuota 11 Raúl Bertero","recibo":""},{"id":171,"caja":"TN_SDE_USD","fecha":"2026-03-16","tipo":"I","importe":9500.0,"concepto":"OTRO","obs":"9.500 dólares cambiados a Exequiel De Nicola a $1420","recibo":""},{"id":172,"caja":"TN_SDE_USD","fecha":"2026-03-26","tipo":"E","importe":100.0,"concepto":"OTRO","obs":"Devolución al Sr Jose Maria","recibo":""},{"id":173,"caja":"TN_SDE_USD","fecha":"2026-04-13","tipo":"E","importe":7800.0,"concepto":"OTRO","obs":"7.800 dólares cambiados a Ceci Lo Bruno","recibo":""},{"id":174,"caja":"TN_SDE_USD","fecha":"2026-04-17","tipo":"I","importe":2000.0,"concepto":"OPERACIÓN","obs":"Op Garnica Ignacio Amarok V6 Extreme Dominio AG182QD","recibo":""},{"id":175,"caja":"TN_SDE_USD","fecha":"2026-04-21","tipo":"I","importe":35000.0,"concepto":"OPERACIÓN","obs":"Op Garnica Ignacio Amarok V6 Extreme Dominio AG182QD","recibo":""},{"id":176,"caja":"TN_SDE_USD","fecha":"2026-04-28","tipo":"I","importe":700.0,"concepto":"TRASLADO","obs":"Dólares de Tucumán. Cambiados a Rigazzio a $1415","recibo":""},{"id":177,"caja":"TN_SDE_USD","fecha":"2026-04-28","tipo":"I","importe":400.0,"concepto":"TRASLADO","obs":"Dólares de Tucumán. Cambiados a Rigazzio a $1420","recibo":""},{"id":178,"caja":"TN_SDE_USD","fecha":"2026-05-04","tipo":"I","importe":1000.0,"concepto":"OTRO","obs":"1000 dólares cambiados a Exequiel De Nicola a $1420","recibo":""},{"id":179,"caja":"TN_SDE_USD","fecha":"2026-05-06","tipo":"E","importe":1500.0,"concepto":"ZUNDERT","obs":"Pago Dron de siembra","recibo":""},{"id":180,"caja":"TN_SDE_USD","fecha":"2026-05-15","tipo":"I","importe":11300.0,"concepto":"TRASLADO","obs":"Dólares de Tucumán- Cobranza para Lo Bruno SA","recibo":""},{"id":181,"caja":"TUC_ARS","fecha":"2026-01-02","tipo":"E","importe":100000.0,"concepto":"MANTENIMIENTO","obs":"EDUARDO CASTILLO","recibo":"894"},{"id":182,"caja":"TUC_ARS","fecha":"2026-01-06","tipo":"E","importe":5802600.0,"concepto":"ADICIONALES","obs":"ADICIONAL TUC","recibo":""},{"id":183,"caja":"TUC_ARS","fecha":"2026-01-09","tipo":"E","importe":410000.0,"concepto":"ADICIONALES","obs":"ADICIONAL JESICA","recibo":""},{"id":184,"caja":"TUC_ARS","fecha":"2026-01-09","tipo":"E","importe":3313200.0,"concepto":"OTROS","obs":"COMISION GUILLERMO","recibo":""},{"id":185,"caja":"TUC_ARS","fecha":"2026-01-14","tipo":"I","importe":108000.0,"concepto":"LBESA","obs":"LUIS EVANGELISTA","recibo":"895"},{"id":186,"caja":"TUC_ARS","fecha":"2026-01-12","tipo":"I","importe":270004.79,"concepto":"LBSA","obs":"NORVIGUET","recibo":"896"},{"id":187,"caja":"TUC_ARS","fecha":"2026-01-20","tipo":"I","importe":5055700.0,"concepto":"LBSA","obs":"CORRALON SANTA CLARA","recibo":"898"},{"id":188,"caja":"TUC_ARS","fecha":"2026-01-28","tipo":"I","importe":93000.0,"concepto":"OTROS","obs":"se vendio chatarra tirada en el taller","recibo":"900"},{"id":189,"caja":"TUC_ARS","fecha":"2026-02-03","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"SERVICIOS MATENIMIENTO","recibo":"903"},{"id":190,"caja":"TUC_ARS","fecha":"2026-02-04","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"SERVICIOS MATENIMIENTO","recibo":"904"},{"id":191,"caja":"TUC_ARS","fecha":"2026-02-06","tipo":"E","importe":406200.76,"concepto":"OTROS","obs":"VACACIONES SANDOVAL FRANCO","recibo":"905"},{"id":192,"caja":"TUC_ARS","fecha":"2026-02-11","tipo":"I","importe":2660000.0,"concepto":"OTROS","obs":"CORRALON SANTA CLARA","recibo":"909"},{"id":193,"caja":"TUC_ARS","fecha":"2026-02-12","tipo":"I","importe":7000000.0,"concepto":"OTROS","obs":"LUIS EVANGELISTA","recibo":"910"},{"id":194,"caja":"TUC_ARS","fecha":"2026-02-13","tipo":"E","importe":3820000.0,"concepto":"OTROS","obs":"adicional","recibo":""},{"id":195,"caja":"TUC_ARS","fecha":"2026-02-13","tipo":"E","importe":410000.0,"concepto":"OTROS","obs":"adicional jesica","recibo":""},{"id":196,"caja":"TUC_ARS","fecha":"2026-02-13","tipo":"E","importe":310000.0,"concepto":"OTROS","obs":"adicional gonzalo","recibo":""},{"id":197,"caja":"TUC_ARS","fecha":"2026-02-13","tipo":"E","importe":800000.0,"concepto":"OTROS","obs":"COMISION GUILLERMO","recibo":""},{"id":198,"caja":"TUC_ARS","fecha":"2026-02-13","tipo":"I","importe":4790000.0,"concepto":"LBSA","obs":"BRITO CARLOS LUIS","recibo":"911"},{"id":199,"caja":"TUC_ARS","fecha":"2026-02-20","tipo":"I","importe":68000.0,"concepto":"LBSA","obs":"BRITO LOURDES","recibo":"912"},{"id":200,"caja":"TUC_ARS","fecha":"2026-02-27","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"BARRIONUEVO MARCELO","recibo":"915"},{"id":201,"caja":"TUC_ARS","fecha":"2026-02-27","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"EDUARDO CASTILLO","recibo":"916"},{"id":202,"caja":"TUC_ARS","fecha":"2026-02-27","tipo":"E","importe":1000000.0,"concepto":"OTROS","obs":"DARIO MONTEROS-BRS (PENDIENTE ESTA SEMNA)","recibo":"917"},{"id":203,"caja":"TUC_ARS","fecha":"2026-02-27","tipo":"E","importe":4750000.0,"concepto":"OTROS","obs":"ADICIONAL","recibo":""},{"id":204,"caja":"TUC_ARS","fecha":"2026-02-27","tipo":"I","importe":10000000.0,"concepto":"OTROS","obs":"ALE LOSSI FRANCO","recibo":"918"},{"id":205,"caja":"TUC_ARS","fecha":"2026-03-05","tipo":"I","importe":11000000.0,"concepto":"LBESA","obs":"LUIS EVANGELISTA","recibo":"919"},{"id":206,"caja":"TUC_ARS","fecha":"2026-03-05","tipo":"I","importe":2743600.0,"concepto":"LBESA","obs":"LUIS EVANGELISTA","recibo":"920"},{"id":207,"caja":"TUC_ARS","fecha":"2026-03-11","tipo":"I","importe":11276500.0,"concepto":"lbsa","obs":"corralon santa clara","recibo":"921"},{"id":208,"caja":"TUC_ARS","fecha":"2026-03-06","tipo":"E","importe":1000000.0,"concepto":"OTROS","obs":"adelanto comision guillermo","recibo":""},{"id":209,"caja":"TUC_ARS","fecha":"2026-03-17","tipo":"E","importe":1850900.0,"concepto":"OTROS","obs":"adicional","recibo":""},{"id":210,"caja":"TUC_ARS","fecha":"2026-03-19","tipo":"E","importe":990500.0,"concepto":"OTROS","obs":"400USD tc 1415","recibo":"923"},{"id":211,"caja":"TUC_ARS","fecha":"2026-03-20","tipo":"I","importe":3400000.0,"concepto":"LBSA","obs":"BRITO LOURDES","recibo":"924"},{"id":212,"caja":"TUC_ARS","fecha":"2026-03-23","tipo":"I","importe":379760.13,"concepto":"OTROS","obs":"FENINO, VALOR Y CORNEJO","recibo":""},{"id":213,"caja":"TUC_ARS","fecha":"2026-03-25","tipo":"I","importe":9450000.0,"concepto":"LBSA","obs":"BRITO LOURDES","recibo":"926"},{"id":214,"caja":"TUC_ARS","fecha":"2026-03-26","tipo":"E","importe":569047.2,"concepto":"OTROS","obs":"SE LE ENTREGO A FABIAN POR LA OPERACIÓN DE FENINO, VALOR Y CORNEJO","recibo":"927"},{"id":215,"caja":"TUC_ARS","fecha":"2026-03-26","tipo":"I","importe":500000.0,"concepto":"LBSA","obs":"BRITO LOURDES","recibo":"928"},{"id":216,"caja":"TUC_ARS","fecha":"2026-03-30","tipo":"I","importe":74999.24,"concepto":"OTROS","obs":"FORMULARIOS","recibo":""},{"id":217,"caja":"TUC_ARS","fecha":"2026-03-31","tipo":"E","importe":77400.0,"concepto":"OTROS","obs":"COMPRA DE CECI","recibo":"930"},{"id":218,"caja":"TUC_ARS","fecha":"2026-03-31","tipo":"E","importe":568000.0,"concepto":"OTROS","obs":"CAMBIO DÓLAR 400X 1420 TC","recibo":"931"},{"id":219,"caja":"TUC_ARS","fecha":"2026-04-01","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"EDUARDO CASTILLO","recibo":"932"},{"id":220,"caja":"TUC_ARS","fecha":"2026-04-01","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"MARCELO BARRIONUEVO","recibo":"933"},{"id":221,"caja":"TUC_ARS","fecha":"2026-04-10","tipo":"I","importe":2381000.0,"concepto":"lbesa","obs":"LUIS EVANGELISTA","recibo":"935"},{"id":222,"caja":"TUC_ARS","fecha":"2026-04-10","tipo":"I","importe":4000000.0,"concepto":"lbesa","obs":"LUIS EVANGELISTA","recibo":"936"},{"id":223,"caja":"TUC_ARS","fecha":"2026-02-27","tipo":"I","importe":1000000.0,"concepto":"OTROS","obs":"DARIO MONTEROS-BRS (PENDIENTE ESTA SEMNA) ANULADO HOY 10-04","recibo":"917"},{"id":224,"caja":"TUC_ARS","fecha":"2026-04-10","tipo":"E","importe":250000.0,"concepto":"OTROS","obs":"ADELANTO SAC DAVID VILLALOBOS","recibo":"938"},{"id":225,"caja":"TUC_ARS","fecha":"2026-04-10","tipo":"E","importe":9047400.0,"concepto":"OTROS","obs":"ADICIONAL MARZO","recibo":""},{"id":226,"caja":"TUC_ARS","fecha":"2026-04-13","tipo":"E","importe":500000.0,"concepto":"OTROS","obs":"DARIO MONTERON MUNIC","recibo":"939"},{"id":227,"caja":"TUC_ARS","fecha":"2026-04-16","tipo":"E","importe":577100.0,"concepto":"OTROS","obs":"COMISION GUSTAVO DE PAOLO","recibo":"941"},{"id":228,"caja":"TUC_ARS","fecha":"2026-04-17","tipo":"E","importe":125000.0,"concepto":"OTROS","obs":"adelanto sac perez mauricio","recibo":"942"},{"id":229,"caja":"TUC_ARS","fecha":"2026-04-29","tipo":"I","importe":2132500.0,"concepto":"LBSA","obs":"ROSI PABLO","recibo":"945"},{"id":230,"caja":"TUC_ARS","fecha":"2026-05-04","tipo":"E","importe":6000000.0,"concepto":"OTROS","obs":"me transfieren de santiago para depositar el 05/05","recibo":""},{"id":231,"caja":"TUC_ARS","fecha":"2026-05-07","tipo":"I","importe":300000.0,"concepto":"OTROS","obs":"CLIENTE LOSSI,MARTINEZ,SUPRA Y LOPEZ CARRANZA ($75.000)","recibo":""},{"id":232,"caja":"TUC_ARS","fecha":"2026-05-04","tipo":"I","importe":15000000.0,"concepto":"lbesa","obs":"LUIS EVANGELISTA","recibo":"946"},{"id":233,"caja":"TUC_ARS","fecha":"2026-05-07","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"MANTENIMIENTO EDUARDO CASTILLO","recibo":"947"},{"id":234,"caja":"TUC_ARS","fecha":"2026-05-07","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"MANTENIMIENTO BARR MARCELO","recibo":"948"},{"id":235,"caja":"TUC_ARS","fecha":"2026-05-08","tipo":"I","importe":6000.0,"concepto":"LBSA","obs":"VIAMO CONSTRUCCIONES","recibo":"950"},{"id":236,"caja":"TUC_ARS","fecha":"2026-05-08","tipo":"E","importe":6296400.0,"concepto":"OTROS","obs":"ADICIONALES","recibo":""},{"id":237,"caja":"TUC_ARS","fecha":"2026-05-14","tipo":"I","importe":75000.0,"concepto":"OTROS","obs":"aguilar formulario","recibo":""},{"id":238,"caja":"TUC_ARS","fecha":"2026-05-14","tipo":"I","importe":73850.57,"concepto":"OTROS","obs":"sanso formulario","recibo":""},{"id":239,"caja":"TUC_ARS","fecha":"2026-05-13","tipo":"E","importe":1000000.0,"concepto":"OTROS","obs":"adelanto comision guillermo","recibo":"951"},{"id":240,"caja":"TUC_USD","fecha":"2026-03-19","tipo":"I","importe":400.0,"concepto":"OTROS","obs":"dolares guillermo","recibo":""},{"id":241,"caja":"TUC_USD","fecha":"2026-04-27","tipo":"E","importe":800.0,"concepto":"OTROS","obs":"ENVIO CON CECILIA","recibo":""},{"id":242,"caja":"TUC_USD","fecha":"2026-05-08","tipo":"I","importe":11300.0,"concepto":"LBSA","obs":"TIPO DE CAMBIO 1420","recibo":""},{"id":243,"caja":"SALTA_ARS","fecha":"2026-01-02","tipo":"I","importe":1122000.0,"concepto":"PATENTAMIENTO","obs":"PATENTAMIENTO BLACK SRL","recibo":""},{"id":244,"caja":"SALTA_ARS","fecha":"2026-01-02","tipo":"E","importe":100000.0,"concepto":"ADICIONALES","obs":"ADELANTO SEBASTIAN CORDOBA","recibo":""},{"id":245,"caja":"SALTA_ARS","fecha":"2026-01-05","tipo":"E","importe":901300.0,"concepto":"ADICIONALES","obs":"ADICIONAL EMILIO GAMBOA","recibo":""},{"id":246,"caja":"SALTA_ARS","fecha":"2026-01-06","tipo":"E","importe":188490.0,"concepto":"ADICIONALES","obs":"ADICIONAL RODRIGO ESTEVES","recibo":""},{"id":247,"caja":"SALTA_ARS","fecha":"2026-01-06","tipo":"E","importe":400000.0,"concepto":"ADICIONALES","obs":"ADICIONAL AGUIRRE EMILSE","recibo":""},{"id":248,"caja":"SALTA_ARS","fecha":"2026-01-06","tipo":"E","importe":359600.0,"concepto":"ADICIONALES","obs":"ADICIONAL BUSTOS LUCAS","recibo":""},{"id":249,"caja":"SALTA_ARS","fecha":"2026-01-06","tipo":"E","importe":850000.0,"concepto":"ADICIONALES","obs":"ADICIONAL CORDOBA SEBASTIAN","recibo":""},{"id":250,"caja":"SALTA_ARS","fecha":"2026-01-06","tipo":"E","importe":800000.0,"concepto":"ADICIONALES","obs":"ADICIONAL PEREZ FABIAN","recibo":""},{"id":251,"caja":"SALTA_ARS","fecha":"2026-01-06","tipo":"E","importe":600000.0,"concepto":"ADICIONALES","obs":"ADICIONAL QUIPILDOR JORGE","recibo":""},{"id":252,"caja":"SALTA_ARS","fecha":"2026-01-06","tipo":"E","importe":1600000.0,"concepto":"ADICIONALES","obs":"ADICIONAL MARIO FIGUEROA","recibo":""},{"id":253,"caja":"SALTA_ARS","fecha":"2026-10-09","tipo":"I","importe":100000.0,"concepto":"PRESTAMO","obs":"DEVOLUCION ADELANTO BURGOS 26/12","recibo":""},{"id":254,"caja":"SALTA_ARS","fecha":"2026-10-09","tipo":"E","importe":1041600.0,"concepto":"ADICIONALES","obs":"PAGO SUELDO GALVAN RAUL","recibo":""},{"id":255,"caja":"SALTA_ARS","fecha":"2026-01-09","tipo":"I","importe":200000.0,"concepto":"PRESTAMO","obs":"2DA CUOTA","recibo":""},{"id":256,"caja":"SALTA_ARS","fecha":"2026-01-12","tipo":"I","importe":400000.0,"concepto":"PRESTAMO","obs":"2 CUOTAS","recibo":""},{"id":257,"caja":"SALTA_ARS","fecha":"2026-01-16","tipo":"E","importe":1122000.0,"concepto":"PASE DE FONDOS","obs":"PASE PATENTAMIENTO BLACK A PERCEPCIONES","recibo":""},{"id":258,"caja":"SALTA_ARS","fecha":"2026-01-16","tipo":"E","importe":200000.0,"concepto":"ADICIONALES","obs":"ADELANTO MARIO FIGUEROA","recibo":""},{"id":259,"caja":"SALTA_ARS","fecha":"2026-01-21","tipo":"E","importe":50650.0,"concepto":"ADICIONALES","obs":"PAGO MONOTRIBUTO MARCELA GERONIMO","recibo":""},{"id":260,"caja":"SALTA_ARS","fecha":"2026-01-23","tipo":"I","importe":75000.0,"concepto":"PASE DE FONDOS","obs":"FORMULARIOS TANJILEVICH","recibo":""},{"id":261,"caja":"SALTA_ARS","fecha":"2026-01-29","tipo":"I","importe":4107800.0,"concepto":"PATENTAMIENTO","obs":"PATENTAMIENTO VELISAN NESTOR","recibo":""},{"id":262,"caja":"SALTA_ARS","fecha":"2026-06-29","tipo":"E","importe":4955300.0,"concepto":"PATENTAMIENTO","obs":"PATENTAMIENTO Y HONORARIOS A GESTORA","recibo":""},{"id":263,"caja":"SALTA_ARS","fecha":"2026-01-30","tipo":"E","importe":850000.0,"concepto":"ADICIONALES","obs":"ADICIONAL SEBA CORDOBA","recibo":""},{"id":264,"caja":"SALTA_ARS","fecha":"2026-02-04","tipo":"I","importe":154870.0,"concepto":"PASE DE FONDOS","obs":"PATENTAMIENTO FERRO PODESTA","recibo":""},{"id":265,"caja":"SALTA_ARS","fecha":"2026-02-04","tipo":"I","importe":75000.0,"concepto":"PASE DE FONDOS","obs":"FORMULARIOS FERRO PODESTA","recibo":""},{"id":266,"caja":"SALTA_ARS","fecha":"2026-02-04","tipo":"E","importe":154870.0,"concepto":"PATENTAMIENTO","obs":"PAGO ARANCEL Y HONORARIOS GESTORA","recibo":""},{"id":267,"caja":"SALTA_ARS","fecha":"2026-02-05","tipo":"E","importe":2528300.0,"concepto":"ADICIONALES","obs":"ADICIONAL MARIO FIGUEROA","recibo":""},{"id":268,"caja":"SALTA_ARS","fecha":"2026-02-09","tipo":"E","importe":841600.0,"concepto":"ADICIONALES","obs":"SE DESCUENTA 3RA Y ULTIMA CUOTA DEL PRESTAMO","recibo":""},{"id":269,"caja":"SALTA_ARS","fecha":"2026-02-13","tipo":"E","importe":400000.0,"concepto":"ADICIONALES","obs":"ADICIONAL AGUIRRE EMILSE","recibo":""},{"id":270,"caja":"SALTA_ARS","fecha":"2026-02-13","tipo":"E","importe":360000.0,"concepto":"ADICIONALES","obs":"ADICIONAL BUSTOS LUCAS","recibo":""},{"id":271,"caja":"SALTA_ARS","fecha":"2026-02-13","tipo":"E","importe":800000.0,"concepto":"ADICIONALES","obs":"ADICIONAL PEREZ FABIAN","recibo":""},{"id":272,"caja":"SALTA_ARS","fecha":"2026-02-13","tipo":"E","importe":600000.0,"concepto":"ADICIONALES","obs":"ADICIONAL QUIPILDOR JORGE","recibo":""},{"id":273,"caja":"SALTA_ARS","fecha":"2026-02-13","tipo":"E","importe":695500.0,"concepto":"ADICIONALES","obs":"ADICIONAL CORBALAN MARCOS","recibo":""},{"id":274,"caja":"SALTA_ARS","fecha":"2026-02-13","tipo":"I","importe":2093000.0,"concepto":"PATENTAMIENTO","obs":"PAGO PATENTAMIENTO ORIHUEL JUAN","recibo":""},{"id":275,"caja":"SALTA_ARS","fecha":"2026-02-18","tipo":"E","importe":50000.0,"concepto":"ADICIONALES","obs":"A DESCONTAR EN ABRIL","recibo":""},{"id":276,"caja":"SALTA_ARS","fecha":"2026-02-18","tipo":"E","importe":50000.0,"concepto":"ADICIONALES","obs":"A DESCONTAR EN ABRIL","recibo":""},{"id":277,"caja":"SALTA_ARS","fecha":"2026-02-18","tipo":"I","importe":2000000.0,"concepto":"COBRANZA VENTA","obs":"PAGO RESERVA TAPIA ROCIO","recibo":""},{"id":278,"caja":"SALTA_ARS","fecha":"2026-02-19","tipo":"E","importe":57900.0,"concepto":"ADICIONALES","obs":"PAGO MONOTRIBUTO MARCELA GERONIMO","recibo":""},{"id":279,"caja":"SALTA_ARS","fecha":"2026-02-19","tipo":"E","importe":300000.0,"concepto":"ADICIONALES","obs":"ADELANTO MARIO FIGUEROA","recibo":""},{"id":280,"caja":"SALTA_ARS","fecha":"2026-02-23","tipo":"I","importe":5311530.0,"concepto":"OTROS","obs":"PAGO STEFANO SFT SAS PARA LOBRUNO","recibo":""},{"id":281,"caja":"SALTA_ARS","fecha":"2026-02-26","tipo":"E","importe":82000.0,"concepto":"PATENTAMIENTO","obs":"PAGO A CRISTINA SALAZAR","recibo":""},{"id":282,"caja":"SALTA_ARS","fecha":"2026-03-03","tipo":"I","importe":200000.0,"concepto":"PRESTAMO","obs":"3ER CUOTA (CANCELADO)","recibo":""},{"id":283,"caja":"SALTA_ARS","fecha":"2026-03-03","tipo":"I","importe":75000.0,"concepto":"PASE DE FONDOS","obs":"FORMULARIOS HURTADO","recibo":""},{"id":284,"caja":"SALTA_ARS","fecha":"2026-03-06","tipo":"E","importe":4119700.0,"concepto":"ADICIONALES","obs":"ADICIONAL MARIO FIGUEROA","recibo":""},{"id":285,"caja":"SALTA_ARS","fecha":"2026-03-11","tipo":"E","importe":1523100.0,"concepto":"ADICIONALES","obs":"ADICIONAL ESTEVES RODRIGO","recibo":""},{"id":286,"caja":"SALTA_ARS","fecha":"2026-03-11","tipo":"E","importe":359600.0,"concepto":"ADICIONALES","obs":"ADICIONAL BUSTOS LUCAS","recibo":""},{"id":287,"caja":"SALTA_ARS","fecha":"2026-03-11","tipo":"E","importe":800000.0,"concepto":"ADICIONALES","obs":"ADICIONAL PEREZ FABIAN","recibo":""},{"id":288,"caja":"SALTA_ARS","fecha":"2026-03-11","tipo":"E","importe":600000.0,"concepto":"ADICIONALES","obs":"ADICIONAL QUIPILDOR JORGE","recibo":""},{"id":289,"caja":"SALTA_ARS","fecha":"2026-03-11","tipo":"E","importe":850000.0,"concepto":"ADICIONALES","obs":"ADICIONAL CORDOBA SEBASTIAN","recibo":""},{"id":290,"caja":"SALTA_ARS","fecha":"2026-03-11","tipo":"E","importe":400000.0,"concepto":"ADICIONALES","obs":"ADICIONAL AGUIRRE EMILSE","recibo":""},{"id":291,"caja":"SALTA_ARS","fecha":"2026-03-11","tipo":"E","importe":796500.0,"concepto":"ADICIONALES","obs":"ADICIONAL CORBALAN MARCOS","recibo":""},{"id":292,"caja":"SALTA_ARS","fecha":"2026-03-13","tipo":"E","importe":1000000.0,"concepto":"ADICIONALES","obs":"ADELANTO EMILIO GAMBOA","recibo":""},{"id":293,"caja":"SALTA_ARS","fecha":"2026-03-13","tipo":"E","importe":135000.0,"concepto":"PATENTAMIENTO","obs":"PAGO GESTORA NATALIA BAUHID","recibo":""},{"id":294,"caja":"SALTA_ARS","fecha":"2026-03-30","tipo":"I","importe":4000000.0,"concepto":"COBRANZA VENTA","obs":"RESERVA KARALE SRL","recibo":"3-319"},{"id":295,"caja":"SALTA_ARS","fecha":"2026-03-30","tipo":"I","importe":1124000.0,"concepto":"COBRANZA VENTA","obs":"800USD A 1405","recibo":"3-320"},{"id":296,"caja":"SALTA_ARS","fecha":"2026-03-31","tipo":"I","importe":11430000.0,"concepto":"COBRANZA VENTA","obs":"COMPLETA RESERVA KARALE SRL","recibo":"3-321"},{"id":297,"caja":"SALTA_ARS","fecha":"2026-04-07","tipo":"E","importe":2271300.0,"concepto":"ADICIONALES","obs":"ADICIONAL MARIO FIGUEROA","recibo":""},{"id":298,"caja":"SALTA_ARS","fecha":"2026-04-08","tipo":"E","importe":114100.0,"concepto":"PATENTAMIENTO","obs":"PAGO GESTORA NATALIA BAUHID","recibo":""},{"id":299,"caja":"SALTA_ARS","fecha":"2026-04-10","tipo":"E","importe":6193600.0,"concepto":"ADICIONALES","obs":"ADICIONAL RODRIGO ESTEVES","recibo":""},{"id":300,"caja":"SALTA_ARS","fecha":"2026-04-10","tipo":"E","importe":1355700.0,"concepto":"ADICIONALES","obs":"ADICIONAL BUSTOS LUCAS","recibo":""},{"id":301,"caja":"SALTA_ARS","fecha":"2026-04-10","tipo":"E","importe":409000.0,"concepto":"ADICIONALES","obs":"ADICIONAL AGUIRRE EMILSE","recibo":""},{"id":302,"caja":"SALTA_ARS","fecha":"2026-04-10","tipo":"E","importe":899500.0,"concepto":"ADICIONALES","obs":"ADICIONAL SEBA CORDOBA","recibo":""},{"id":303,"caja":"SALTA_ARS","fecha":"2026-04-10","tipo":"E","importe":800000.0,"concepto":"ADICIONALES","obs":"ADICIONAL PEREZ FABIAN","recibo":""},{"id":304,"caja":"SALTA_ARS","fecha":"2026-04-10","tipo":"E","importe":631500.0,"concepto":"ADICIONALES","obs":"ADICIONAL QUIPILDOR JORGE","recibo":""},{"id":305,"caja":"SALTA_ARS","fecha":"2026-04-13","tipo":"I","importe":50000.0,"concepto":"PRESTAMO","obs":"DEVOLUCION ADELANTO GALVAN 18/02","recibo":""},{"id":306,"caja":"SALTA_ARS","fecha":"2026-04-13","tipo":"I","importe":50000.0,"concepto":"PRESTAMO","obs":"DEVOLUCION ADELANTO BURGOS   18/02","recibo":""},{"id":307,"caja":"SALTA_ARS","fecha":"2026-04-13","tipo":"E","importe":829000.0,"concepto":"ADICIONALES","obs":"ADICIONAL CORBALAN MARCOS","recibo":""},{"id":308,"caja":"SALTA_ARS","fecha":"2026-04-15","tipo":"E","importe":52700.0,"concepto":"PATENTAMIENTO","obs":"DIFERENCIA VIATICOS Y HONORARIOS GIMENEZ","recibo":""},{"id":309,"caja":"SALTA_ARS","fecha":"2026-04-20","tipo":"E","importe":57900.0,"concepto":"ADICIONALES","obs":"PAGO MONOTRIBUTO MARCELA GERONIMO","recibo":""},{"id":310,"caja":"SALTA_ARS","fecha":"2026-04-23","tipo":"I","importe":7898500.0,"concepto":"OTROS","obs":"PAGO STEFANO SFT SAS PARA LOBRUNO","recibo":""},{"id":311,"caja":"SALTA_ARS","fecha":"2026-04-24","tipo":"I","importe":12555000.0,"concepto":"COBRANZA VENTA","obs":"ANTICIPO GARAMENDI CARLOS","recibo":""},{"id":312,"caja":"SALTA_ARS","fecha":"2026-04-28","tipo":"E","importe":86000.0,"concepto":"PATENTAMIENTO","obs":"Gestora Natalia Bauhid","recibo":""},{"id":313,"caja":"SALTA_ARS","fecha":"2026-05-04","tipo":"E","importe":12555000.0,"concepto":"PASE DE FONDOS","obs":"TRASPASO CAJA COBRANZA","recibo":""},{"id":314,"caja":"SALTA_ARS","fecha":"2026-05-04","tipo":"E","importe":340400.0,"concepto":"PATENTAMIENTO","obs":"VIATICOS Y HONORARIOS CLIENTE KARALE SRL","recibo":""},{"id":315,"caja":"SALTA_ARS","fecha":"2026-05-07","tipo":"E","importe":600000.0,"concepto":"PRESTAMO","obs":"A DEVOLVER EN 3 CUOTAS","recibo":""},{"id":316,"caja":"SALTA_ARS","fecha":"2026-05-07","tipo":"E","importe":1224000.0,"concepto":"ADICIONALES","obs":"ADICIONAL MARIO FIGUEROA","recibo":""},{"id":317,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":2757900.0,"concepto":"ADICIONALES","obs":"ADICIONAL RODRIGO ESTEVES","recibo":""},{"id":318,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":784500.0,"concepto":"ADICIONALES","obs":"ADICIONAL BUSTOS LUCAS","recibo":""},{"id":319,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":867500.0,"concepto":"ADICIONALES","obs":"ADICIONAL PEREZ FABIAN","recibo":""},{"id":320,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":622500.0,"concepto":"ADICIONALES","obs":"ADICIONAL QUIPILDOR JORGE","recibo":""},{"id":321,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":904000.0,"concepto":"ADICIONALES","obs":"ADICIONAL CORDOBA SEBASTIAN","recibo":""},{"id":322,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":1396400.0,"concepto":"ADICIONALES","obs":"ADICIONAL MARIO FIGUEROA","recibo":""},{"id":323,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":400000.0,"concepto":"ADICIONALES","obs":"ADICIONAL AGUIRRE EMILSE","recibo":""},{"id":324,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":45000.0,"concepto":"ADICIONALES","obs":"ADICIONAL CORBALAN MARCOS","recibo":""},{"id":325,"caja":"SALTA_ARS","fecha":"2026-05-08","tipo":"E","importe":825000.0,"concepto":"ADICIONALES","obs":"ADICIONAL EMILIO GAMBOA","recibo":""},{"id":326,"caja":"SALTA_ARS","fecha":"2026-05-18","tipo":"E","importe":57900.0,"concepto":"ADICIONALES","obs":"PAGO MONOTRIBUTO MARCELA GERONIMO","recibo":""},{"id":327,"caja":"SALTA_USD","fecha":"2026-01-22","tipo":"I","importe":40000.0,"concepto":"COBRANZA VENTA","obs":"USD 40.000 CAMBIO DEL DIA $1467","recibo":"3-314"},{"id":328,"caja":"SALTA_USD","fecha":"2026-01-27","tipo":"E","importe":40000.0,"concepto":"PASE DE FONDOS","obs":"SALTA A SANTIAGO (RODRIGO)","recibo":""},{"id":329,"caja":"SALTA_USD","fecha":"2026-05-11","tipo":"I","importe":15000.0,"concepto":"COBRANZA VENTA","obs":"PAGO OP DICZ SAS","recibo":""},{"id":330,"caja":"SALTA_USD","fecha":"2026-05-12","tipo":"I","importe":35000.0,"concepto":"COBRANZA VENTA","obs":"PAGO OP DICZ SAS","recibo":""},{"id":331,"caja":"SALTA_USD","fecha":"2026-05-14","tipo":"I","importe":1000.0,"concepto":"COBRANZA VENTA","obs":"USD 1.000 CAMBIO DEL DIA $1415","recibo":""},{"id":332,"caja":"LBESA_ARS","fecha":"2026-01-01","tipo":"E","importe":65900.0,"concepto":"OTROS","obs":"Joaquin nov/25 - Lucky entrega a Euge","recibo":""},{"id":333,"caja":"LBESA_ARS","fecha":"2026-01-13","tipo":"E","importe":2065000.0,"concepto":"OTROS","obs":"Ceci","recibo":""},{"id":334,"caja":"LBESA_ARS","fecha":"2026-01-13","tipo":"E","importe":115700.0,"concepto":"OTROS","obs":"Joaquin dic/25","recibo":""},{"id":335,"caja":"LBESA_ARS","fecha":"2026-01-13","tipo":"E","importe":250000.0,"concepto":"OTROS","obs":"Ale Pernigotti dic/25","recibo":""},{"id":336,"caja":"LBESA_ARS","fecha":"2026-01-13","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"Claudia dic/25","recibo":""},{"id":337,"caja":"LBESA_ARS","fecha":"2026-01-15","tipo":"E","importe":7508000.0,"concepto":"OTROS","obs":"LBESA-dinero que se dejo en Tucumán","recibo":""},{"id":338,"caja":"LBESA_ARS","fecha":"2026-01-27","tipo":"E","importe":3600000.0,"concepto":"OTROS","obs":"Honorarios pilotos - rendiciónes 16/01/26 - 20/01/26","recibo":""},{"id":339,"caja":"LBESA_ARS","fecha":"2026-01-27","tipo":"E","importe":247875.0,"concepto":"OTROS","obs":"Rendiciones 16/01/26 - 20/01/26","recibo":""},{"id":340,"caja":"LBESA_ARS","fecha":"2026-02-05","tipo":"E","importe":2250000.0,"concepto":"OTROS","obs":"Ceci","recibo":""},{"id":341,"caja":"LBESA_ARS","fecha":"2026-02-05","tipo":"E","importe":250000.0,"concepto":"OTROS","obs":"Ale Pernigotti ene/26","recibo":""},{"id":342,"caja":"LBESA_ARS","fecha":"2026-02-05","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"Claudia ene/26","recibo":""},{"id":343,"caja":"LBESA_ARS","fecha":"2026-02-24","tipo":"E","importe":406200.0,"concepto":"OTROS","obs":"Joaquin ene/26","recibo":""},{"id":344,"caja":"LBESA_ARS","fecha":"2026-02-27","tipo":"I","importe":3004900.0,"concepto":"OTROS","obs":"Prestamo LBESA","recibo":""},{"id":345,"caja":"LBESA_ARS","fecha":"2026-02-27","tipo":"E","importe":10000000.0,"concepto":"OTROS","obs":"Retira Sr.Ricardo (Campo Zundert)","recibo":""},{"id":346,"caja":"LBESA_ARS","fecha":"2026-02-27","tipo":"I","importe":50000000.0,"concepto":"OTROS","obs":"Traslado Truck Noa Santiago","recibo":""},{"id":347,"caja":"LBESA_ARS","fecha":"2026-02-27","tipo":"E","importe":7108000.0,"concepto":"OTROS","obs":"Luis Evangelista p/Lbesa  - deja en Tucumán","recibo":""},{"id":348,"caja":"LBESA_ARS","fecha":"2026-02-27","tipo":"E","importe":3004000.0,"concepto":"OTROS","obs":"Devolucia a Lbesa","recibo":""},{"id":349,"caja":"LBESA_ARS","fecha":"2026-03-06","tipo":"E","importe":2250000.0,"concepto":"OTROS","obs":"Ceci","recibo":""},{"id":350,"caja":"LBESA_ARS","fecha":"2026-03-06","tipo":"E","importe":250000.0,"concepto":"OTROS","obs":"Ale Pernigotti feb/26","recibo":""},{"id":351,"caja":"LBESA_ARS","fecha":"2026-03-06","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"Claudia feb/26","recibo":""},{"id":352,"caja":"LBESA_ARS","fecha":"2026-03-13","tipo":"E","importe":13743600.0,"concepto":"OTROS","obs":"LBESA-dinero que se deja en Tucumán","recibo":""},{"id":353,"caja":"LBESA_ARS","fecha":"2026-03-17","tipo":"E","importe":1500000.0,"concepto":"OTROS","obs":"Honorarios pilotos - rendicion 12/03/26","recibo":""},{"id":354,"caja":"LBESA_ARS","fecha":"2026-03-17","tipo":"E","importe":318000.0,"concepto":"OTROS","obs":"Rendicion pilotos 12/03/26","recibo":""},{"id":355,"caja":"LBESA_ARS","fecha":"2026-03-18","tipo":"E","importe":600000.0,"concepto":"OTROS","obs":"Ceci","recibo":""},{"id":356,"caja":"LBESA_ARS","fecha":"2026-03-31","tipo":"E","importe":21000.0,"concepto":"OTROS","obs":"Rendición pilotos","recibo":""},{"id":357,"caja":"LBESA_ARS","fecha":"2026-04-08","tipo":"E","importe":1500000.0,"concepto":"OTROS","obs":"Honorarios pilotos","recibo":""},{"id":358,"caja":"LBESA_ARS","fecha":"2026-04-09","tipo":"E","importe":1650000.0,"concepto":"OTROS","obs":"Ceci","recibo":""},{"id":359,"caja":"LBESA_ARS","fecha":"2026-04-09","tipo":"E","importe":1128700.0,"concepto":"OTROS","obs":"Joaquin feb $186.000 - mar $ 942.700","recibo":""},{"id":360,"caja":"LBESA_ARS","fecha":"2026-04-09","tipo":"E","importe":250000.0,"concepto":"OTROS","obs":"Ale Pernigotti mar/26","recibo":""},{"id":361,"caja":"LBESA_ARS","fecha":"2026-04-09","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"Claudia mar/26","recibo":""},{"id":362,"caja":"LBESA_ARS","fecha":"2026-05-05","tipo":"E","importe":2692600.0,"concepto":"OTROS","obs":"Ceci","recibo":""},{"id":363,"caja":"LBESA_ARS","fecha":"2026-05-05","tipo":"E","importe":250000.0,"concepto":"OTROS","obs":"Ale Pernigotti abr/26","recibo":""},{"id":364,"caja":"LBESA_ARS","fecha":"2026-05-05","tipo":"E","importe":100000.0,"concepto":"OTROS","obs":"Claudia abr/26","recibo":""},{"id":365,"caja":"LBESA_USD","fecha":"2026-01-13","tipo":"I","importe":130456.0,"concepto":"OTROS","obs":"Saldo inicial","recibo":""},{"id":366,"caja":"LBESA_USD","fecha":"2026-01-23","tipo":"E","importe":119106.0,"concepto":"OTROS","obs":"Dev.a LBESA gastos Zundert y TN 01/09/25 al 31/12/25","recibo":""},{"id":367,"caja":"LBESA_USD","fecha":"2026-03-09","tipo":"E","importe":25540.0,"concepto":"OTROS","obs":"Santi (importación/neumaticos)","recibo":""},{"id":368,"caja":"LBESA_USD","fecha":"2026-03-12","tipo":"I","importe":125000.0,"concepto":"OTROS","obs":"Aporte Ricardo LB a Truck Noa B","recibo":""},{"id":369,"caja":"LBESA_USD","fecha":"2026-03-12","tipo":"E","importe":93898.0,"concepto":"OTROS","obs":"Dev a LBESA gasto Zundert/Truck Noa Santiago y Tucumán-01/01/26 al 28/02/26","recibo":""},{"id":370,"caja":"LBESA_USD","fecha":"2026-03-12","tipo":"E","importe":14190.0,"concepto":"OTROS","obs":"Dev a Ricardo LB","recibo":""},{"id":371,"caja":"LBESA_USD","fecha":"2026-04-10","tipo":"E","importe":7900.0,"concepto":"OTROS","obs":"Tanque de combustble king","recibo":""},{"id":372,"caja":"LBESA_USD","fecha":"2026-01-01","tipo":"I","importe":14190.0,"concepto":"SALDO INICIAL","obs":"Saldo inicial 2026","recibo":""}];
+const SEED_COMP=[{"id":372,"fecha":"2026-10-27","tipo":"E","importe":800000.0,"obs":"Sr. Gustavo Bogasi (Clodomiro Carranza debe reintegrar) Solicita Sr. RLB","estado":"PENDIENTE"},{"id":373,"fecha":"2026-01-13","tipo":"E","importe":2600.0,"obs":"Viaje a Campo Zundert - solicita Ariel Fulco - a rendir","estado":"PENDIENTE"},{"id":374,"fecha":"2026-01-27","tipo":"E","importe":1508172.77,"obs":"Rendiciones pilotos - 16/01/26 y 20/01/26","estado":"PENDIENTE"},{"id":375,"fecha":"2026-02-02","tipo":"E","importe":53800.4,"obs":"Rendicion taller - Viaje Campo Zundert","estado":"PENDIENTE"},{"id":376,"fecha":"2026-02-13","tipo":"E","importe":1300.0,"obs":"Viaje a Campo Zundert","estado":"PENDIENTE"},{"id":377,"fecha":"2026-02-27","tipo":"E","importe":30900.0,"obs":"Cabel p/campo Zundert - Solicita Paola Soplan (Oscar Ruiz)","estado":"PENDIENTE"},{"id":378,"fecha":"2026-03-17","tipo":"E","importe":1189267.01,"obs":"Rendicion pilotos - 12/03/26","estado":"PENDIENTE"},{"id":379,"fecha":"2026-03-31","tipo":"E","importe":154500.55,"obs":"Taller Campo Zundert","estado":"PENDIENTE"},{"id":380,"fecha":"2026-03-31","tipo":"E","importe":738560.37,"obs":"Rendición pilotos","estado":"PENDIENTE"},{"id":381,"fecha":"2026-05-08","tipo":"E","importe":600000.0,"obs":"A rendir Pilotos vuelo con Jose María","estado":"PENDIENTE"},{"id":382,"fecha":"2026-05-11","tipo":"E","importe":171000.0,"obs":"Viaje a Campo Zundert a rendir","estado":"PENDIENTE"}];
+
+const CAJAS={TN_SDE_ARS:'TN SDE $',TN_SDE_USD:'TN SDE USD',TUC_ARS:'Tucumán $',TUC_USD:'Tucumán USD',SALTA_ARS:'Salta $',SALTA_USD:'Salta USD',LBESA_ARS:'LBESA $',LBESA_USD:'LBESA USD'};
+const MONEDA=k=>k.endsWith('USD')?'USD':'ARS';
+
+const USUARIOS={
+  'admin':   {pass:'trucknoa2024', rol:'admin',       cajas:null,                        readonly:[]},
+  'sde':     {pass:'cajasde24',    rol:'responsable', cajas:['TN_SDE_ARS','TN_SDE_USD'], readonly:['TUC_ARS','TUC_USD','SALTA_ARS','SALTA_USD']},
+  'tucuman': {pass:'cajatuc24',    rol:'responsable', cajas:['TUC_ARS','TUC_USD'],       readonly:['SALTA_ARS','SALTA_USD']},
+  'salta':   {pass:'cajasalta24',  rol:'responsable', cajas:['SALTA_ARS','SALTA_USD'],   readonly:[]},
+  'lbesa':   {pass:'cajalbe24',    rol:'responsable', cajas:['LBESA_ARS','LBESA_USD'],   readonly:[]},
+};
+
+let currentUser=null, tipoActual='I', movimientos=[], comprobantes=[];
+let sortCol='fecha', sortDir='desc';
+let seeded=false;
+
+// ── SUPABASE API ─────────────────────────────────────────
+const hdrs={apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'};
+
+async function sbGet(table, params=''){
+  const r=await fetch(`${SUPA_URL}/rest/v1/${table}?${params}`,{headers:hdrs});
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function sbPost(table, data){
+  const r=await fetch(`${SUPA_URL}/rest/v1/${table}`,{method:'POST',headers:{...hdrs,Prefer:'return=minimal'},body:JSON.stringify(data)});
+  if(!r.ok) throw new Error(await r.text());
+}
+
+async function sbPatch(table, id, data){
+  const r=await fetch(`${SUPA_URL}/rest/v1/${table}?id=eq.${id}`,{method:'PATCH',headers:{...hdrs,Prefer:'return=minimal'},body:JSON.stringify(data)});
+  if(!r.ok) throw new Error(await r.text());
+}
+
+async function sbDelete(table, id){
+  const r=await fetch(`${SUPA_URL}/rest/v1/${table}?id=eq.${id}`,{method:'DELETE',headers:hdrs});
+  if(!r.ok) throw new Error(await r.text());
+}
+
+function setSyncStatus(state, msg){
+  const el=document.getElementById('sync-status');
+  el.className='sync-status sync-'+state;
+  el.textContent='● '+msg;
+}
+
+async function loadAll(){
+  try{
+    setSyncStatus('loading','cargando...');
+    const [m,c]=await Promise.all([
+      sbGet('movimientos','select=*&order=fecha.desc&limit=5000'),
+      sbGet('comprobantes','select=*&order=fecha.desc')
+    ]);
+    await loadSolicitudes();
+    // If DB is empty, seed with historical data
+    if(m.length===0 && !seeded){
+      setSyncStatus('loading','cargando datos iniciales...');
+      await seedData();
+      return;
+    }
+    movimientos=m;
+    comprobantes=c;
+    setSyncStatus('ok','en línea');
+    renderDash();
+  } catch(e){
+    setSyncStatus('err','sin conexión');
+    console.error(e);
+  }
+}
+
+async function seedData(){
+  seeded=true;
+  // Upload in batches
+  const batchSize=50;
+  for(let i=0;i<SEED_MOVS.length;i+=batchSize){
+    const batch=SEED_MOVS.slice(i,i+batchSize).map(m=>({
+      caja:m.caja,fecha:m.fecha,tipo:m.tipo,importe:m.importe,
+      concepto:m.concepto||'',obs:m.obs||'',recibo:m.recibo||''
+    }));
+    await sbPost('movimientos',batch);
+  }
+  for(let i=0;i<SEED_COMP.length;i+=batchSize){
+    const batch=SEED_COMP.slice(i,i+batchSize).map(c=>({
+      fecha:c.fecha,tipo:c.tipo,importe:c.importe,obs:c.obs||'',estado:c.estado||'PENDIENTE'
+    }));
+    await sbPost('comprobantes',batch);
+  }
+  await loadAll();
+}
+
+// ── AUTH ─────────────────────────────────────────────────
+document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter') doLogin();});
+document.getElementById('lu').addEventListener('keydown',e=>{if(e.key==='Enter') document.getElementById('lp').focus();});
+
+function doLogin(){
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value;
+  const usr=USUARIOS[u];
+  if(!usr||usr.pass!==p){document.getElementById('lerr').style.display='block';return;}
+  currentUser={name:u,...usr};
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('hdr-user').textContent=u;
+  document.getElementById('c-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('cp-fecha').value=new Date().toISOString().split('T')[0];
+  applyRol();
+  loadAll();
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('lu').value='';document.getElementById('lp').value='';
+  document.getElementById('lerr').style.display='none';
+}
+
+function applyRol(){
+  if(!currentUser) return;
+  const cajas=currentUser.cajas;
+  const ro=currentUser.readonly||[];
+  const all=cajas?[...cajas,...ro]:null;
+  const cCaja=document.getElementById('c-caja');
+  if(cCaja){ Array.from(cCaja.options).forEach(o=>{if(o.value==='') return; o.hidden=cajas&&!cajas.includes(o.value);});
+    if(cajas){const f=Array.from(cCaja.options).find(o=>!o.hidden&&o.value!=='');if(f) cCaja.value=f.value;} }
+  const impCaja=document.getElementById('imp-caja');
+  if(impCaja){ Array.from(impCaja.options).forEach(o=>{if(o.value==='') return; o.hidden=all&&!all.includes(o.value);});
+    if(all){const f=Array.from(impCaja.options).find(o=>!o.hidden&&o.value!=='');if(f) impCaja.value=f.value;} }
+  const fCaja=document.getElementById('f-caja');
+  if(fCaja) Array.from(fCaja.options).forEach(o=>{if(o.value==='') return; o.hidden=all&&!all.includes(o.value);});
+  const hasDash=!currentUser.cajas||(ro&&ro.length>0);
+  const navSol=document.getElementById('nav-sol');
+  if(navSol) navSol.style.display=currentUser.rol==='admin'?'':'none';
+  document.getElementById('nav-dash').style.display=hasDash?'':'none';
+  const navComp=document.getElementById('nav-comp');
+  if(navComp) navComp.style.display=(currentUser.rol==='admin'||currentUser.name==='lbesa')?'':'none';
+  const compPanel=document.getElementById('comp-nuevo-panel');
+  if(compPanel) compPanel.style.display=(currentUser.rol==='admin'||currentUser.name==='lbesa')?'':'none';
+  updMoneda();
+}
+
+// ── NAV ──────────────────────────────────────────────────
+function goTab(t,btn){
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('active');
+  if(t==='movimientos') renderMovs();
+  if(t==='dashboard') renderDash();
+  if(t==='comprobantes') renderComp();
+  if(t==='solicitudes') renderSolicitudes();
+}
+
+function setTipo(t,btn){ tipoActual=t; document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); }
+function updMoneda(){ document.getElementById('c-mon').textContent=MONEDA(document.getElementById('c-caja').value)==='USD'?'(USD)':'(ARS)'; }
+function fmt(n){ return parseFloat(n||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtD(d){ if(!d) return '—'; const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+
+// ── GUARDAR ──────────────────────────────────────────────
+async function guardar(){
+  const caja=document.getElementById('c-caja').value;
+  const fecha=document.getElementById('c-fecha').value;
+  const importe=parseFloat(document.getElementById('c-importe').value);
+  const concepto=document.getElementById('c-concepto').value;
+  const obs=document.getElementById('c-obs').value.trim();
+  const recibo=document.getElementById('c-recibo').value.trim();
+  if(!fecha||!importe||!concepto){alert('Completá fecha, importe y concepto.');return;}
+  try{
+    await sbPost('movimientos',[{caja,fecha,tipo:tipoActual,importe,concepto,obs,recibo}]);
+    document.getElementById('c-importe').value='';
+    document.getElementById('c-concepto').value='';
+    document.getElementById('c-obs').value='';
+    document.getElementById('c-recibo').value='';
+    const ok=document.getElementById('save-ok'); ok.style.display='inline-flex';
+    setTimeout(()=>ok.style.display='none',2200);
+    await loadAll();
+  } catch(e){ alert('Error al guardar: '+e.message); }
+}
+
+// ── VISIBILIDAD ──────────────────────────────────────────
+function getVisible(){
+  if(!currentUser||!currentUser.cajas) return movimientos;
+  const ro=currentUser.readonly||[];
+  const all=[...currentUser.cajas,...ro];
+  return movimientos.filter(m=>all.includes(m.caja));
+}
+
+function getCompPendiente(){ return comprobantes.filter(m=>m.tipo==='E'&&m.estado==='PENDIENTE').reduce((s,m)=>s+parseFloat(m.importe),0); }
+
+function getSaldos(){
+  const s={};
+  getVisible().forEach(m=>{ if(s[m.caja]===undefined) s[m.caja]=0; s[m.caja]+=m.tipo==='I'?parseFloat(m.importe):-parseFloat(m.importe); });
+  if(s['LBESA_ARS']!==undefined) s['LBESA_ARS']-=getCompPendiente();
+  return s;
+}
+
+// ── SORT ─────────────────────────────────────────────────
+function sortMovs(col){
+  if(sortCol===col) sortDir=sortDir==='asc'?'desc':'asc';
+  else{ sortCol=col; sortDir=col==='fecha'?'desc':'asc'; }
+  document.querySelectorAll('th.sortable').forEach(th=>{
+    th.classList.remove('asc','desc');
+    if(th.getAttribute('onclick')===`sortMovs('${col}')`) th.classList.add(sortDir);
+  });
+  renderMovs();
+}
+
+function applySort(data){
+  return data.sort((a,b)=>{
+    let va,vb;
+    if(sortCol==='fecha'){va=a.fecha;vb=b.fecha;}
+    else if(sortCol==='caja'){va=CAJAS[a.caja]||a.caja;vb=CAJAS[b.caja]||b.caja;}
+    else if(sortCol==='concepto'){va=a.concepto||'';vb=b.concepto||'';}
+    else if(sortCol==='recibo'){va=a.recibo||'';vb=b.recibo||'';}
+    else if(sortCol==='ingreso'){va=a.tipo==='I'?parseFloat(a.importe):0;vb=b.tipo==='I'?parseFloat(b.importe):0;}
+    else if(sortCol==='egreso'){va=a.tipo==='E'?parseFloat(a.importe):0;vb=b.tipo==='E'?parseFloat(b.importe):0;}
+    else{va=a.fecha;vb=b.fecha;}
+    if(va<vb) return sortDir==='asc'?-1:1;
+    if(va>vb) return sortDir==='asc'?1:-1;
+    return 0;
+  });
+}
+
+// ── RENDER MOVIMIENTOS ───────────────────────────────────
+
+// ── SOLICITUDES ──────────────────────────────────────────
+let solicitudes=[], solMovId=null, solMovData=null;
+
+async function loadSolicitudes(){
+  try{
+    const s=await sbGet('solicitudes','select=*&order=created_at.desc');
+    solicitudes=s;
+    const pend=s.filter(x=>x.estado==='PENDIENTE').length;
+    const badge=document.getElementById('sol-badge');
+    if(badge){ badge.style.display=pend>0?'inline':'none'; badge.textContent=pend; }
+  }catch(e){ console.error(e); }
+}
+
+
+function abrirSolicitudPorId(id){
+  const m = movimientos.find(x=>x.id==id);
+  if(m) abrirModalSolicitud(m.id, m);
+}
+function abrirModalSolicitud(movId, movData){
+  solMovId=movId; solMovData=movData;
+  document.getElementById('modal-mov-info').innerHTML=`
+    <strong>${fmtD(movData.fecha)}</strong> — ${CAJAS[movData.caja]||movData.caja} — 
+    ${movData.concepto||'—'} — 
+    <span class="${movData.tipo==='I'?'vi':'ve'}">${movData.tipo==='I'?'+':'-'}$${fmt(movData.importe)}</span>
+    ${movData.obs?'<br><span style="color:var(--text2);font-size:12px">'+movData.obs+'</span>':''}`;
+  document.getElementById('sol-campo').value='fecha';
+  document.getElementById('sol-nuevo').value='';
+  document.getElementById('sol-motivo').value='';
+  document.getElementById('sol-nuevo-wrap').style.display='block';
+  document.getElementById('modal-sol').classList.add('open');
+}
+
+document.getElementById('sol-campo').addEventListener('change',function(){
+  document.getElementById('sol-nuevo-wrap').style.display=this.value==='eliminar'?'none':'block';
+});
+
+function cerrarModal(){
+  document.getElementById('modal-sol').classList.remove('open');
+  solMovId=null; solMovData=null;
+}
+
+async function enviarSolicitud(){
+  const campo=document.getElementById('sol-campo').value;
+  const nuevo=document.getElementById('sol-nuevo').value.trim();
+  const motivo=document.getElementById('sol-motivo').value.trim();
+  if(!motivo){ alert('Explicá el motivo de la corrección.'); return; }
+  if(campo!=='eliminar'&&!nuevo){ alert('Ingresá el valor correcto.'); return; }
+  try{
+    const actual={};
+    actual[campo]=solMovData[campo]||'';
+    const propuesto={};
+    propuesto[campo]=campo==='eliminar'?'ELIMINAR':nuevo;
+    await sbPost('solicitudes',[{
+      movimiento_id:solMovId,
+      usuario:currentUser.name,
+      motivo,
+      campo_actual:actual,
+      campo_propuesto:propuesto,
+      estado:'PENDIENTE'
+    }]);
+    cerrarModal();
+    alert('✓ Solicitud enviada. El administrador la revisará a la brevedad.');
+    await loadSolicitudes();
+  }catch(e){ alert('Error: '+e.message); }
+}
+
+async function aprobarSolicitud(id){
+  const sol=solicitudes.find(s=>s.id===id);
+  if(!sol) return;
+  try{
+    const campo=Object.keys(sol.campo_propuesto)[0];
+    const valor=sol.campo_propuesto[campo];
+    if(campo==='eliminar'){
+      await sbDelete('movimientos',sol.movimiento_id);
+    } else {
+      // Convert date from DD/MM/YYYY to YYYY-MM-DD if needed
+      let valorFinal=valor;
+      if(campo==='fecha' && valor && valor.includes('/')){
+        const p=valor.split('/');
+        if(p.length===3) valorFinal=p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
+      }
+      await sbPatch('movimientos',sol.movimiento_id,{[campo]:valorFinal});
+    }
+    await sbPatch('solicitudes',id,{estado:'APROBADA'});
+    await loadAll();
+    await loadSolicitudes();
+    renderSolicitudes();
+    alert('✓ Corrección aplicada.');
+  }catch(e){ alert('Error: '+e.message); }
+}
+
+async function rechazarSolicitud(id){
+  if(!confirm('¿Rechazar esta solicitud?')) return;
+  try{
+    await sbPatch('solicitudes',id,{estado:'RECHAZADA'});
+    await loadSolicitudes();
+    renderSolicitudes();
+  }catch(e){ alert('Error: '+e.message); }
+}
+
+function renderSolicitudes(){
+  const body=document.getElementById('sol-body');
+  const empty=document.getElementById('sol-empty');
+  const res=document.getElementById('sol-resumen');
+  if(!solicitudes.length){ body.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  const pend=solicitudes.filter(s=>s.estado==='PENDIENTE').length;
+  res.textContent=pend+' pendientes';
+  body.innerHTML=solicitudes.map(s=>{
+    const campo=Object.keys(s.campo_propuesto||{})[0]||'';
+    const actual=s.campo_actual?s.campo_actual[campo]:'';
+    const propuesto=s.campo_propuesto?s.campo_propuesto[campo]:'';
+    return `<tr>
+      <td class="vd">${fmtD((s.created_at||'').split('T')[0])}</td>
+      <td style="font-size:12px;font-weight:500">${s.usuario||''}</td>
+      <td style="font-size:12px;color:var(--text3)">ID #${s.movimiento_id}</td>
+      <td style="font-size:12px;max-width:180px">${s.motivo||''}</td>
+      <td style="font-size:12px">
+        ${campo==='eliminar'?'<span class="b-rend" style="background:var(--red-bg);color:var(--red-text)">Eliminar</span>':`<span style="color:var(--text3)">${actual}</span> → <strong>${propuesto}</strong>`}
+      </td>
+      <td><span class="${s.estado==='PENDIENTE'?'b-pend-sol':s.estado==='APROBADA'?'b-apro':'b-rech'}">${s.estado}</span></td>
+      <td style="text-align:right;white-space:nowrap">
+        ${s.estado==='PENDIENTE'?`
+          <button class="btn btn-sm btn-p" onclick="aprobarSolicitud(${s.id})" style="font-size:11px">✓ Aprobar</button>
+          <button class="btn btn-sm" onclick="rechazarSolicitud(${s.id})" style="font-size:11px;color:var(--red);margin-left:4px">✗ Rechazar</button>
+        `:''}
+      </td></tr>`;
+  }).join('');
+}
+function rBadge(r){ return r?`<span class="badge b-rec">${r}</span>`:`<span style="color:var(--text3);font-size:12px">—</span>`; }
+
+function renderMovs(){
+  const fc=document.getElementById('f-caja').value;
+  const fd=document.getElementById('f-desde').value;
+  const fh=document.getElementById('f-hasta').value;
+  const fb=document.getElementById('f-buscar').value.toLowerCase();
+  let data=[...getVisible()].filter(m=>{
+    if(fc&&m.caja!==fc) return false;
+    if(fd&&m.fecha<fd) return false;
+    if(fh&&m.fecha>fh) return false;
+    if(fb&&!((m.obs||'').toLowerCase().includes(fb)||(m.concepto||'').toLowerCase().includes(fb)||(m.recibo||'').toLowerCase().includes(fb))) return false;
+    return true;
+  });
+  data=applySort(data);
+  const body=document.getElementById('movs-body');
+  const empty=document.getElementById('movs-empty');
+  const sum=document.getElementById('movs-sum');
+  document.getElementById('movs-count').textContent=data.length+' registros';
+  if(!data.length){body.innerHTML='';empty.style.display='block';sum.style.display='none';return;}
+  empty.style.display='none';sum.style.display='flex';
+  let tARS=0,tUSD=0;const run={};
+  const rows=data.map(m=>{
+    const mon=MONEDA(m.caja);const v=m.tipo==='I'?parseFloat(m.importe):-parseFloat(m.importe);
+    if(mon==='ARS') tARS+=v; else tUSD+=v;
+    if(!run[m.caja]) run[m.caja]=0; run[m.caja]+=v;
+    return `<tr>
+      <td>${rBadge(m.recibo)}</td>
+      <td class="vd">${fmtD(m.fecha)}</td>
+      <td><span class="badge b-${MONEDA(m.caja)==='USD'?'usd':'ars'}">${CAJAS[m.caja]||m.caja}</span></td>
+      <td style="font-size:12px">${m.concepto||'—'}</td>
+      <td class="vo">${m.obs||''}</td>
+      <td class="vi" style="text-align:right">${m.tipo==='I'?fmt(m.importe):''}</td>
+      <td class="ve" style="text-align:right">${m.tipo==='E'?fmt(m.importe):''}</td>
+      <td class="vs" style="text-align:right">${fmt(run[m.caja])}</td>
+      <td style="text-align:right"><button class="btn btn-sm" onclick="abrirSolicitudPorId(${m.id})" style="font-size:11px;color:var(--text2)" title="Solicitar corrección">✎</button></td>
+    </tr>`;
+  });
+  body.innerHTML=rows.join('');
+  sum.innerHTML=`<div class="ssitem"><span class="dot" style="background:var(--green)"></span><span class="lbl">ARS:</span><span class="val">$${fmt(tARS)}</span></div><div class="ssitem"><span class="dot" style="background:var(--blue,#1a4f8a)"></span><span class="lbl">USD:</span><span class="val">U$S ${fmt(tUSD)}</span></div><span class="sscount">${data.length} movimientos</span>`;
+}
+
+// ── RENDER DASHBOARD ─────────────────────────────────────
+function renderDash(){
+  const saldos=getSaldos();let tARS=0,tUSD=0;const ai=[],ui=[];
+  Object.entries(saldos).forEach(([k,v])=>{if(MONEDA(k)==='ARS'){tARS+=v;ai.push({k,v});}else{tUSD+=v;ui.push({k,v});}  });
+  document.getElementById('dash-kpis').innerHTML=`
+    <div class="kpi"><div class="kpi-lbl">Total ARS</div><div class="kpi-val" style="font-size:17px">$${fmt(tARS)}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Total USD</div><div class="kpi-val" style="font-size:17px">U$S ${fmt(tUSD)}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Movimientos</div><div class="kpi-val">${getVisible().length}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Cajas activas</div><div class="kpi-val">${Object.values(saldos).filter(v=>v!==0).length}</div></div>`;
+  const mkR=(k,v,m)=>`<div class="srow"><span class="sname">${CAJAS[k]||k}</span><span class="samt">${m==='USD'?'U$S ':'$'}${fmt(v)}</span></div>`;
+  document.getElementById('dash-ars').innerHTML=ai.map(i=>mkR(i.k,i.v,'ARS')).join('')||'<p style="font-size:13px;color:var(--text3)">Sin datos</p>';
+  document.getElementById('dash-usd').innerHTML=ui.map(i=>mkR(i.k,i.v,'USD')).join('')||'<p style="font-size:13px;color:var(--text3)">Sin datos</p>';
+  const rec=[...getVisible()].sort((a,b)=>b.fecha>a.fecha?1:-1).slice(0,20);
+  document.getElementById('dash-rec').innerHTML=rec.length?rec.map(m=>`<tr>
+    <td>${rBadge(m.recibo)}</td><td class="vd">${fmtD(m.fecha)}</td>
+    <td><span class="badge b-${MONEDA(m.caja)==='USD'?'usd':'ars'}">${CAJAS[m.caja]||m.caja}</span></td>
+    <td style="font-size:12px">${m.concepto||'—'}</td><td class="vo">${m.obs||''}</td>
+    <td class="vi" style="text-align:right">${m.tipo==='I'?fmt(m.importe):''}</td>
+    <td class="ve" style="text-align:right">${m.tipo==='E'?fmt(m.importe):''}</td></tr>`).join('')
+    :'<tr><td colspan="7" class="empty-s">Sin movimientos</td></tr>';
+}
+
+// ── COMPROBANTES ─────────────────────────────────────────
+function renderComp(){
+  const body=document.getElementById('comp-body');
+  const empty=document.getElementById('comp-empty');
+  const totEl=document.getElementById('comp-totales');
+  const res=document.getElementById('comp-resumen');
+  if(!comprobantes.length){body.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  const sorted=[...comprobantes].sort((a,b)=>b.fecha>a.fecha?1:-1);
+  let totE=0,totI=0,pendCount=0;
+  sorted.forEach(m=>{if(m.tipo==='E'){totE+=parseFloat(m.importe);if(m.estado==='PENDIENTE') pendCount++;}else totI+=parseFloat(m.importe);});
+  const saldo=totI-totE;
+  res.textContent=pendCount+' pendientes';
+  totEl.innerHTML=`<div class="ssitem"><span class="dot" style="background:var(--red)"></span><span class="lbl">Adelantado:</span><span class="val">$${fmt(totE)}</span></div><div class="ssitem"><span class="dot" style="background:var(--green)"></span><span class="lbl">Rendido:</span><span class="val">$${fmt(totI)}</span></div><div class="ssitem"><span class="dot" style="background:${saldo<0?'var(--red)':'var(--green)'}"></span><span class="lbl">Pendiente:</span><span class="val">$${fmt(Math.abs(saldo))}</span></div>`;
+  body.innerHTML=sorted.map(m=>`<tr>
+    <td class="vd">${fmtD(m.fecha)}</td>
+    <td style="font-size:12px;max-width:300px">${m.obs||''}</td>
+    <td class="ve" style="text-align:right">${m.tipo==='E'?fmt(m.importe):''}</td>
+    <td class="vi" style="text-align:right">${m.tipo==='I'?fmt(m.importe):''}</td>
+    <td><span class="${m.estado==='PENDIENTE'?'b-pend':'b-rend'}">${m.estado}</span></td>
+    <td style="text-align:right;white-space:nowrap">
+      ${m.tipo==='E'&&m.estado==='PENDIENTE'?`<button class="btn btn-sm" onclick="marcarRendido(${m.id})" style="font-size:11px">Marcar rendido</button>`:''}
+      <button class="btn btn-sm" onclick="eliminarComp(${m.id})" style="color:var(--red);font-size:11px;margin-left:4px"><i class="ti ti-trash"></i></button>
+    </td></tr>`).join('');
+}
+
+async function agregarComp(){
+  const fecha=document.getElementById('cp-fecha').value;
+  const importe=parseFloat(document.getElementById('cp-importe').value);
+  const tipo=document.getElementById('cp-tipo').value;
+  const obs=document.getElementById('cp-obs').value.trim();
+  if(!fecha||!importe){alert('Completá fecha e importe.');return;}
+  try{
+    await sbPost('comprobantes',[{fecha,tipo,importe:Math.round(importe*100)/100,obs,estado:tipo==='E'?'PENDIENTE':'RENDIDO'}]);
+    document.getElementById('cp-importe').value='';
+    document.getElementById('cp-obs').value='';
+    const ok=document.getElementById('cp-ok');ok.style.display='inline-flex';
+    setTimeout(()=>ok.style.display='none',2000);
+    await loadAll();
+    renderComp();
+  } catch(e){alert('Error: '+e.message);}
+}
+
+async function marcarRendido(id){
+  try{ await sbPatch('comprobantes',id,{estado:'RENDIDO'}); await loadAll(); renderComp(); } catch(e){alert('Error: '+e.message);}
+}
+
+async function eliminarComp(id){
+  if(!confirm('¿Eliminar este registro?')) return;
+  try{ await sbDelete('comprobantes',id); await loadAll(); renderComp(); } catch(e){alert('Error: '+e.message);}
+}
+
+// ── IMPORTAR ─────────────────────────────────────────────
+function importar(input){
+  const file=input.files[0];if(!file) return;
+  const caja=document.getElementById('imp-caja').value;
+  const res=document.getElementById('imp-res');
+  res.innerHTML='<span style="font-size:13px;color:var(--text3)">Procesando...</span>';
+  const reader=new FileReader();
+  reader.onload=async function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false});
+      let hRow=-1;
+      for(let i=0;i<rows.length;i++){if(rows[i].some(c=>typeof c==='string'&&/INGRES/i.test(c))){hRow=i;break;}}
+      if(hRow<0){res.innerHTML='<span class="pill-err">No se encontró fila de encabezados</span>';return;}
+      const hdr=rows[hRow].map(h=>(h||'').toString().trim().toUpperCase());
+      const iD=hdr.findIndex(h=>h.includes('FECHA'));
+      const iO=hdr.findIndex(h=>h.includes('OBSERV')||h.includes('CONCEPTO'));
+      const iI=hdr.findIndex(h=>h.includes('INGRES'));
+      const iE=hdr.findIndex(h=>h.includes('EGRES'));
+      const iR=hdr.findIndex(h=>h.includes('REC')||h.includes('NRO'));
+      const batch=[];
+      for(let i=hRow+1;i<rows.length;i++){
+        const r=rows[i];const raw=r[iD];if(!raw) continue;
+        let fecha='';
+        if(raw instanceof Date){fecha=raw.toISOString().split('T')[0];}
+        else if(typeof raw==='string'&&raw.match(/\d/)){
+          const p=raw.replace(/\//g,'-').split('-');
+          if(p.length===3) fecha=p[0].length===4?raw.replace(/\//g,'-'):p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
+        }
+        if(!fecha) continue;
+        const ing=parseFloat((r[iI]||'').toString().replace(/[^\d.]/g,''));
+        const egr=parseFloat((r[iE]||'').toString().replace(/[^\d.]/g,''));
+        const obs=(r[iO]||'').toString().trim();
+        const rec=iR>=0?(r[iR]||'').toString().trim():'';
+        if(ing>0) batch.push({caja,fecha,tipo:'I',importe:ing,concepto:'IMPORTADO',obs,recibo:rec});
+        if(egr>0) batch.push({caja,fecha,tipo:'E',importe:egr,concepto:'IMPORTADO',obs,recibo:rec});
+      }
+      if(batch.length===0){res.innerHTML='<span class="pill-err">No se encontraron movimientos</span>';return;}
+      await sbPost('movimientos',batch);
+      await loadAll();
+      res.innerHTML=`<span class="pill-ok">✓ ${batch.length} movimientos importados</span>`;
+      input.value='';
+    } catch(err){res.innerHTML=`<span class="pill-err">Error: ${err.message}</span>`;}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ── EXPORTAR ─────────────────────────────────────────────
+function exportar(){
+  const data=getVisible();if(!data.length){alert('No hay movimientos.');return;}
+  const rows=[['Nro. recibo','Caja','Fecha','Tipo','Concepto','Observaciones','Ingreso','Egreso']];
+  [...data].sort((a,b)=>a.fecha>b.fecha?1:-1).forEach(m=>{
+    rows.push([m.recibo||'',CAJAS[m.caja]||m.caja,m.fecha,m.tipo==='I'?'Ingreso':'Egreso',m.concepto||'',m.obs||'',m.tipo==='I'?m.importe:'',m.tipo==='E'?m.importe:'']);
+  });
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Movimientos');
+  const saldos=getSaldos();const rs=[['Caja','Moneda','Saldo']];
+  Object.entries(saldos).forEach(([k,v])=>rs.push([CAJAS[k],MONEDA(k),v]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rs),'Resumen');
+  XLSX.writeFile(wb,'Cajas_TruckNoa_'+new Date().toISOString().split('T')[0]+'.xlsx');
+}
+</script>
+</body>
+</html>
